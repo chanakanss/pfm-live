@@ -130,3 +130,59 @@ html[lang=ar] .hero-text h1{font-size:clamp(44px,6vw,90px);line-height:1.25}
   .hero-btn{height:52px;padding:0 24px 0 26px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.hero-photo>img,.hero-text>*{animation:none}}
+
+/* ---------- working copy: quiet opening (2026-12-28) ----------
+   The big name is gone: the ship's sign in the photo is the title. Only the main line, the hours and one button,
+   in the bottom-left corner, on the same left edge as the logo (100px). */
+.hero-quiet{align-items:flex-end}
+.hero-quiet::after{background:linear-gradient(to top,rgba(22,13,5,.82),rgba(22,13,5,.3) 34%,rgba(22,13,5,0) 55%),linear-gradient(to bottom,rgba(0,0,0,.45),transparent 24%)}
+.hero-quiet .hero-text{padding:0 100px 72px;width:100%}
+.hero-quiet .hero-text h1{font-weight:300;font-size:clamp(30px,3.3vw,50px);line-height:1.2;max-width:none;color:#f6e7c6;animation-delay:2.1s}
+.hero-quiet .hero-text h1 span{display:block}
+html[lang=th] .hero-quiet .hero-text h1,html[lang=zh-Hans] .hero-quiet .hero-text h1,html[lang=ar] .hero-quiet .hero-text h1{font-size:clamp(28px,3vw,46px);line-height:1.4;max-width:none}
+.hero-quiet .hero-hours{font-size:15px;margin-top:14px;animation-delay:2.3s}
+.hero-quiet .hero-btn{margin-top:26px;height:52px;font-size:16px;padding:0 24px 0 28px;animation-delay:2.45s}
+@media (max-width:980px){
+  .hero-quiet::after{background:linear-gradient(to top,rgba(22,13,5,.92),rgba(22,13,5,.6) 32%,rgba(22,13,5,0) 60%),linear-gradient(to bottom,rgba(0,0,0,.4),transparent 22%)}
+  .hero-quiet .hero-text{padding:0 22px 118px}
+  .hero-quiet .hero-btn{margin-top:20px}
+}
+
+/* ---------- working copy: the new film as the opening (2026-12-28) ---------- */
+/* this clip has no logo burned in, so it needs no zoom (the old clip was zoomed to push its logo off screen) */
+.hero-vtr video{transform:none}
+/* the text over the film: a dark fade at the bottom only (and a light one under the menu), so the lines stay readable on bright scenes */
+.hero-vtr::after{background:linear-gradient(to top,rgba(10,8,5,.78),rgba(10,8,5,.38) 30%,rgba(10,8,5,0) 52%),linear-gradient(to bottom,rgba(0,0,0,.45),transparent 26%)}
+.hero-vtr .hero-text h1,.hero-vtr .hero-hours{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+.hero-vtr .hero-text h1{color:#fff}
+.hero-vtr .hero-hours{color:rgba(255,255,255,.85)}
+.hero-vtr .hero-btn{background:rgba(20,14,8,.45)}
+
+/* ---------- working copy: part 02 = crafts made by hand, a four-photo mosaic (2026-12-28) ----------
+   (the "Stories of the market" cards tried just before were dropped the same night) */
+.s-crafts .head{display:grid;grid-template-columns:1fr 400px;gap:60px;align-items:end;margin-bottom:40px}
+.s-crafts .head h2{margin:0}
+.cr-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:290px 290px;gap:12px}
+.cr{position:relative;margin:0;overflow:hidden;background:#3a3832;color:#fff}
+.cr-big{grid-row:1/3}
+.cr-wide{grid-column:2/4}
+.cr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s}
+.cr:hover img{transform:scale(1.05)}
+.cr::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0) 55%)}
+.cr figcaption{position:absolute;z-index:1;inset-inline:24px;bottom:20px}
+.cr b{display:block;font-weight:400;font-size:24px;line-height:32px}
+.cr-big b{font-size:32px;line-height:40px}
+.cr span{display:block;font-size:14px;line-height:22px;opacity:.9}
+.v-js .cr{opacity:0;translate:0 60px;transition:opacity .9s,translate .9s cubic-bezier(.2,.7,.2,1)}
+.v-js .cr:nth-child(2){transition-delay:.12s}.v-js .cr:nth-child(3){transition-delay:.24s}.v-js .cr:nth-child(4){transition-delay:.36s}
+.v-js .cr-grid.in .cr{opacity:1;translate:none}
+@media (max-width:980px){
+  .s-crafts .head{grid-template-columns:1fr;gap:16px}
+  .cr-grid{grid-template-columns:1fr 1fr;grid-template-rows:260px 170px 170px;gap:8px}
+  .cr-big{grid-row:auto;grid-column:1/3}
+  .cr-wide{grid-column:1/3}
+  .cr figcaption{inset-inline:14px;bottom:12px}
+  .cr b,.cr-big b{font-size:20px;line-height:26px}
+  .cr-s span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.v-js .cr{opacity:1;translate:none}}
