@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattaya Floating Market — Four regions of Thailand, one market on the water</title>
+<meta name="description" content="Official website of Pattaya Floating Market: shows, the four regions, tickets and how to visit.">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#1d1d1b">
+<!-- Share preview (Facebook, LINE, WhatsApp, X). The links use the planned address, so they only work once the site is live there. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pattaya Floating Market">
+<meta property="og:title" content="Pattaya Floating Market — Four regions of Thailand, one market on the water">
+<meta property="og:description" content="Official website of Pattaya Floating Market: shows, the four regions, tickets and how to visit.">
+<meta property="og:url" content="https://www.pattayafloatingmarket.com/">
+<meta property="og:image" content="https://www.pattayafloatingmarket.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/site.css?v=40">
+<link rel="stylesheet" href="css/home.css?v=14">
+</head>
+<body class="" data-page="home" data-title="">
+<!-- v6 "Muang Boran + Arches" (live since 2026-12-27): the Muang Boran format with the colour arches in 03 and a logo opening -->
+<div class="v-load" aria-hidden="true"><i></i></div>
+<header class="top" id="top"></header>
+<main>
+<!-- Full-screen sunset photo with the main line over it (2026-12-28; it replaced the video, which is kept in versions/home-v6-video.html).
+     To look at the video again without changing anything, open the page with ?hero=video -->
+<section class="hero hero-photo">
+  <img src="images/pfm/hero-sunset.jpg" alt="Pattaya Floating Market from above at sunset: wooden houses, boats and the big ship at the entrance" fetchpriority="high">
+  <div class="wrap hero-text">
+    <p class="hero-place" data-t="hero_place"></p>
+    <i class="hero-rule" aria-hidden="true"><b></b></i>
+    <h1 data-t="brand"></h1>
+    <p class="hero-line" data-t="h_title"></p>
+    <p class="hero-hours" data-info="hours"></p>
+    <div class="hero-cta"><a class="hero-btn" href="#market"><span data-t="hero_explore"></span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="hero-link" href="book.html" data-t="book"></a></div>
+  </div>
+</section>
+<script>
+/* ?hero=video puts the old video opening back, for comparing */
+if (/[?&]hero=video\b/.test(location.search)) (function () {
+  var h = document.querySelector(".hero");
+  h.className = "hero";
+  h.innerHTML = '<h1 class="sr" data-t="h_title"></h1><video autoplay muted loop playsinline preload="metadata" poster="images/hero-video-poster-2.jpg" aria-label="Scenes from inside Pattaya Floating Market"><source src="video/hero-2-hd.mp4" type="video/mp4" media="(min-width:981px)"><source src="video/hero-2.mp4" type="video/mp4"></video>';
+})();
+</script>
+
+<!-- 01 — text over a fixed photo -->
+<section class="sec s-photo" id="market" style="background-image:url('images/pfm/thai-dress-couple.jpg')">
+  <div class="rail"><i></i><b>01</b><i></i><span data-t="brand"></span><i></i></div>
+  <div class="wrap">
+    <h2 data-t="about_h"></h2>
+    <p data-t="about_p1"></p>
+    <p data-t="about_p2"></p>
+    <div class="facts">
+      <div><b>2008</b><span data-t="fact_open"></span></div>
+      <div><b>4</b><span data-t="fact_regions"></span></div>
+      <div><b>400+</b><span data-t="fact_shops"></span></div>
+    </div>
+    <p class="more"><a href="discover.html" data-t="read_more"></a></p>
+  </div>
+</section>
+
+<!-- 02 — stone band, as on the reference: three-line heading, long text column, collage of framed photos on the right.
+     The text is a DRAFT written from confirmed facts only (2008, four regions, 400+ shops); the family will supply the real story. -->
+<section class="sec stone s-story">
+  <div class="rail"><i></i><b>02</b><i></i><span data-t="hist_label"></span><i></i></div>
+  <div class="wrap">
+    <div class="txt">
+      <h2 data-t="hist_h"></h2>
+      <p data-t="hist_p1"></p>
+      <p data-t="hist_p2"></p>
+      <p><span class="tag" data-t="draft_text"></span></p>
+      <p class="more"><a href="discover.html" data-t="read_more"></a></p>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <figure class="c-main"><img loading="lazy" src="images/pfm/roofs-bridge.jpg" alt=""></figure>
+      <figure class="c-a"><img loading="lazy" src="images/pfm/thai-costume.jpg" alt=""></figure>
+      <figure class="c-b"><img loading="lazy" src="images/pfm/house-lanterns.jpg" alt=""></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 03 — pale blue band: heading and text, then one tall photo per region.
+     The four photos are STAND-INS (general market views from Wikimedia Commons), not pictures of each zone; the family must supply one photo per region. -->
+<section class="sec mist s-regions v-ivory">
+  <div class="rail"><i></i><b>03</b><i></i><span data-t="nav_discover"></span><i></i></div>
+  <div class="wrap">
+    <div class="head">
+      <h2 data-t="reg_h"></h2>
+      <div><p data-t="reg_p"></p><p class="more"><a href="discover.html" data-t="read_more"></a></p></div>
+    </div>
+    <!-- v6: one colour per region; the arches rise in turn and the one you point at opens -->
+    <div class="v-regs">
+      <a class="v-reg r-n" href="discover.html#regions"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/202307%20Pattaya%20Floating%20Market%2002.jpg?width=900" alt=""><i aria-hidden="true" lang="th">เหนือ</i><span><small>01</small><b data-t="n_h"></b><em data-t="n_p"></em></span></a>
+      <a class="v-reg r-ne" href="discover.html#regions"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/202307%20Pattaya%20Floating%20Market%2006.jpg?width=900" alt=""><i aria-hidden="true" lang="th">อีสาน</i><span><small>02</small><b data-t="ne_h"></b><em data-t="ne_p"></em></span></a>
+      <a class="v-reg r-c" href="discover.html#regions"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/202307%20Pattaya%20Floating%20Market%2008.jpg?width=900" alt=""><i aria-hidden="true" lang="th">กลาง</i><span><small>03</small><b data-t="c_h"></b><em data-t="c_p"></em></span></a>
+      <a class="v-reg r-s" href="discover.html#regions"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/202307%20Pattaya%20Floating%20Market%2009.jpg?width=900" alt=""><i aria-hidden="true" lang="th">ใต้</i><span><small>04</small><b data-t="s_h"></b><em data-t="s_p"></em></span></a>
+    </div>
+    <p><span class="tag" data-t="standin"></span></p>
+  </div>
+</section>
+
+<!-- 04 — dark band of cards -->
+<section class="sec darkband">
+  <div class="rail"><i></i><b>04</b><i></i><span data-t="nav_tickets"></span><i></i></div>
+  <div class="wrap">
+    <div class="boxh"><h2><span data-t="h4_h"></span> <span data-sample="prices"></span></h2><a href="tickets.html" data-t="see_all"></a></div>
+    <div class="upnext" data-upnext></div>
+    <div class="cards">
+      <a class="card" href="tickets.html"><figure><img loading="lazy" src="images/pfm/lantern-walkway.jpg" alt="Walkway under red lanterns"></figure><h3 data-t="adult_d"></h3><small><span data-t="from"></span> <span data-price="adult"></span></small></a>
+      <a class="card" href="tickets.html"><figure><img loading="lazy" src="images/pfm/rowing-boat.jpg" alt="Rowing boat on the canal"></figure><h3 data-t="boat"></h3><small>+ <span data-price="boat"></span> <span data-t="per_person"></span></small></a>
+      <a class="card" href="tickets.html"><figure><img loading="lazy" src="images/pfm/thai-costume.jpg" alt="Visitors in Thai costume"></figure><h3 data-t="costume"></h3><small>+ <span data-price="costume"></span> <span data-t="per_person"></span></small></a>
+    </div>
+  </div>
+</section>
+
+<!-- 05 — gallery: photos change by themselves -->
+<section class="bleed" data-slides="4000">
+  <div class="rail"><i></i><b>05</b><i></i><span data-t="gallery"></span><i></i></div>
+  <img class="on" loading="lazy" src="images/pfm/lantern-walkway.jpg" alt="Walkway under red lanterns">
+  <img loading="lazy" src="images/pfm/khon-masks.jpg" style="object-position:45% 30%" alt="Two khon masked dancers in gold costume on stage">
+  <img loading="lazy" src="images/pfm/shops.jpg" alt="Shops along the wooden walkway">
+  <img loading="lazy" src="images/pfm/souvenir-stall.jpg" alt="Souvenir stall">
+  <img loading="lazy" src="images/pfm/boat-kitchen.jpg" alt="Cooking on a boat">
+  <img loading="lazy" src="images/pfm/umbrella-sky.jpg" alt="Paper umbrellas over the market">
+  <img loading="lazy" src="images/pfm/thai-dress-portrait.jpg" style="object-position:50% 14%" alt="Thai dress portrait">
+  <img loading="lazy" src="images/pfm/flower-bridge.jpg" alt="Bridge decorated with flowers">
+  <img loading="lazy" src="images/pfm/long-boat.jpg" alt="Long boat on the canal">
+</section>
+
+<!-- 06 — the market's own drawn map (from the team's Drive folder "Map", 2026-12-27). It floats in, then drifts very slightly. It is a plain picture: clicking it does nothing (owner asked). -->
+<section class="sec stone s-mapd after-bleed">
+  <div class="rail"><i></i><b>06</b><i></i><span data-t="mapd_label"></span><i></i></div>
+  <div class="wrap">
+    <div class="head">
+      <h2 data-t="mapm_h"></h2>
+      <div><p data-t="mapd_p"></p><p class="more"><a href="visit.html" data-t="hv_h"></a></p></div>
+    </div>
+    <div class="v-mapfig"><img loading="lazy" width="2200" height="1435" src="images/pfm/market-map-3d-1100.png" srcset="images/pfm/market-map-3d-1100.png 1100w, images/pfm/market-map-3d.png 2200w" sizes="(max-width:980px) 100vw, 1100px" alt="Drawn map of Pattaya Floating Market: the canals, wooden walkways, show stages, boat piers, entrance and parking"></div>
+  </div>
+</section>
+
+<!-- 07 — light band: details on the left half, picture on the right half -->
+<section class="sec light s-visit">
+  <div class="rail"><i></i><b>07</b><i></i><span data-t="nav_visit"></span><i></i></div>
+  <div class="con">
+    <h2 data-t="hv_h"></h2>
+    <div class="lines">
+      <p class="subh" data-t="brand"></p>
+      <p data-info="address"></p>
+      <p class="gap"><span data-t="phone_l"></span>: <span data-info="phone"></span></p>
+      <p><span data-info="email"></span></p>
+      <p class="gap" data-info="hours"></p>
+      <p class="gap" data-t="hv_tip"></p>
+    </div>
+    <div class="cta">
+      <a class="btn gold" target="_blank" rel="noopener" data-href="map" data-t="map_btn"></a>
+      <a class="btn" href="visit.html" data-t="nav_visit"></a>
+    </div>
+  </div>
+  <figure><img loading="lazy" src="images/pfm/bridge-canal.jpg" alt="Bridge, wooden roofs and a boat on the canal"></figure>
+</section>
+</main>
+<script src="js/backend.js?v=1"></script>
+<script src="js/content.js?v=44"></script>
+<script src="js/i18n.js?v=46"></script>
+<script src="js/site.js?v=44"></script>
+<script>
+/* v6 motion, no library: the logo opening stays two seconds (or until the visitor presses anything), then lifts; the four arches rise in turn when they come on screen */
+(function () {
+  var root = document.documentElement, STAY = 2000;
+  root.classList.add("v-js");
+  /* the home page always opens on the video: a reload must not come back to where the visitor had scrolled, and the
+     "Explore the market" button scrolls without leaving #market in the address (which would open the page at part 01 next time) */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (location.hash === "#market") history.replaceState(null, "", location.pathname + location.search);
+  scrollTo(0, 0); addEventListener("load", function () { if (!location.hash) scrollTo(0, 0); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#market"]'); if (!a) return;
+    e.preventDefault(); document.getElementById("market").scrollIntoView({ behavior: "smooth" });
+  });
+  /* lifts after STAY, or at once on any click, tap, key or scroll; it does not wait for the page to finish loading */
+  function lift() { root.classList.add("v-ready"); ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { removeEventListener(e, lift, true); }); }
+  setTimeout(lift, STAY);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { addEventListener(e, lift, { capture: true, passive: true }); });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.2 });
+  [].forEach.call(document.querySelectorAll(".v-regs, .v-mapfig"), function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* Home page extras (index.html), from v6 "Muang Boran + Arches", 2026-12-27.
+   Today's home page (site.css) plus two things the owner picked from v5:
+   the four colour arches in section 03, and the logo opening. Only classes that start with v- are styled here. */
+:root{--v-paper:#f6f2ea;--v-deep:#0b1c1b;--v-n:#2b3f5c;--v-ne:#7d4630;--v-c:#94763a;--v-s:#235a54}
+
+/* ----- the logo opening: stays, then lifts away ----- */
+.v-load{position:fixed;inset:0;z-index:200;background:var(--v-deep);display:grid;place-items:center;animation:v-lift 1.1s cubic-bezier(.7,0,.2,1) 4s forwards;cursor:pointer}
+.v-load i{width:150px;height:192px;background:#e9dcbb;-webkit-mask:url(../images/logo-pfm.png) center/contain no-repeat;mask:url(../images/logo-pfm.png) center/contain no-repeat;animation:v-logo 1.6s cubic-bezier(.2,.7,.2,1) both}
+/* a different keyframe name on purpose: with the same name the browser keeps the first animation running, and at 2 s that one counts as already finished, so the screen just vanished */
+.v-ready .v-load{animation:v-lift-now 1.2s cubic-bezier(.7,0,.2,1) forwards}
+.v-ready .v-load i{animation:none}
+@keyframes v-logo{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes v-lift{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes v-lift-now{to{transform:translateY(-100%);visibility:hidden}}
+
+/* ----- 03: four regions, four colours ----- */
+.v-ivory{--bg:var(--v-paper)}
+.v-ivory .rail{color:#6c6c6c}
+.v-regs{display:flex;gap:10px;height:clamp(420px,46vw,560px);margin-bottom:22px}
+.v-reg{--k:var(--v-n);position:relative;flex:1 1 0;min-width:0;overflow:hidden;color:#fff;text-decoration:none;background:#3a443f;
+  transition:flex-grow .7s cubic-bezier(.2,.7,.2,1),opacity 1s var(--d,0s),translate 1.1s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.v-reg.r-ne{--k:var(--v-ne)}.v-reg.r-c{--k:var(--v-c)}.v-reg.r-s{--k:var(--v-s)}
+.v-reg:nth-child(2){--d:.12s}.v-reg:nth-child(3){--d:.24s}.v-reg:nth-child(4){--d:.36s}
+.v-reg img{position:absolute;inset:0;transition:transform 1.4s}
+.v-reg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.08) 55%,rgba(0,0,0,.28))}
+.v-reg i{position:absolute;z-index:1;top:18%;inset-inline:0;text-align:center;font-style:normal;font-size:clamp(18px,1.6vw,22px);letter-spacing:.2em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.v-reg span{position:absolute;z-index:1;inset-inline:26px;bottom:26px}
+.v-reg small{display:block;font-size:13px;line-height:20px;opacity:.85}
+.v-reg b{display:block;font-weight:400;font-size:clamp(22px,2.3vw,32px);line-height:1.25;white-space:nowrap}
+.v-reg em{display:block;font-style:normal;font-size:14px;line-height:22px;max-height:0;opacity:0;overflow:hidden;transition:max-height .7s,opacity .5s,margin .7s}
+@media (hover:hover){
+  .v-regs:hover .v-reg:hover,.v-reg:focus-visible{flex-grow:2.3}
+  .v-reg:hover img,.v-reg:focus-visible img{transform:scale(1.05)}
+  .v-reg:hover em,.v-reg:focus-visible em{max-height:120px;opacity:1;margin-top:10px}
+}
+/* the arches rise one after another */
+.v-js .v-reg{opacity:0;translate:0 70px}
+.v-js .v-regs.in .v-reg{opacity:1;translate:none}
+
+@media (max-width:980px){
+  .v-load i{width:110px;height:140px}
+  .v-regs{flex-direction:column;height:auto}
+  .v-reg{flex:none;height:150px}
+  .v-reg i{top:auto;bottom:24px;inset-inline:auto 24px;font-size:20px}
+  .v-reg em{display:none}
+}
+@media (prefers-reduced-motion:reduce){.v-load{display:none}.v-js .v-reg{opacity:1;translate:none}}
+
+/* ----- 04: the drawn map ----- */
+.s-mapd{overflow:hidden}
+.s-mapd .head{display:grid;grid-template-columns:1fr minmax(0,420px);gap:40px;align-items:end}
+.s-mapd .head p{color:var(--grey)}
+.v-mapfig{display:block;margin:10px auto 0;max-width:880px;transition:opacity 1.2s,translate 1.4s cubic-bezier(.2,.7,.2,1),scale 1.4s cubic-bezier(.2,.7,.2,1)}
+.v-mapfig img{height:auto;object-fit:contain;filter:drop-shadow(0 34px 30px rgba(0,0,0,.28));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.v-js .v-mapfig{opacity:0;translate:0 90px;scale:.94}
+.v-js .v-mapfig.in{opacity:1;translate:none;scale:1}
+.v-mapfig.in img{animation:v-float 7s ease-in-out 1.6s infinite alternate}
+@keyframes v-float{to{translate:0 -10px}}
+@media (max-width:980px){.s-mapd .head{grid-template-columns:1fr;gap:10px}.v-mapfig{margin-inline:-10px}}
+@media (prefers-reduced-motion:reduce){.v-js .v-mapfig{opacity:1;translate:none;scale:1}.v-mapfig.in img{animation:none}}
+
+/* ---- "Up next" panel in the dark band (2026-12-27): replaces the one-line "Next round" text ---- */
+.upnext{display:grid;grid-template-columns:470fr 610fr;gap:30px;margin:14px 0 70px}
+.un-fig{display:block;height:340px;overflow:hidden}
+.un-fig img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.un-fig:hover img{transform:scale(1.04)}
+.un-body{display:flex;flex-direction:column;justify-content:space-between;padding-inline-start:30px;border-inline-start:1px solid #4a4a4a}
+.un-body p{margin:0}
+.un-label{display:flex;align-items:center;gap:12px;font-size:13px;line-height:26px;color:#9a9a9a}
+.un-label i{width:7px;height:7px;border-radius:50%;background:#e2b866;animation:un-pulse 2s ease-in-out infinite}
+@keyframes un-pulse{50%{opacity:.25}}
+.un-in{border:1px solid #e2b866;color:#e2b866;border-radius:20px;padding:0 12px;line-height:24px}
+.un-time{font-size:55px;line-height:64px;color:#fff;margin-top:8px!important;text-align:start}
+[dir=rtl] .un-time{text-align:right}
+.un-name{font-size:25px;line-height:36px;color:#e2b866}
+.un-done{color:#fff;margin-top:14px!important;max-width:16em}
+.un-sub{font-size:13px;line-height:26px;color:#7d7d7d}
+.un-later{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid #4a4a4a}
+.un-later li{display:flex;gap:26px;line-height:44px;border-bottom:1px solid #4a4a4a;color:#bdbdbd}
+.un-later li span:first-child{color:#fff;min-width:52px}
+.un-all{display:inline-block;margin-top:14px;font-size:13px;color:#fff;text-decoration:underline}
+.un-all:hover{text-decoration:none}
+@media (max-width:980px){
+  .upnext{grid-template-columns:1fr;gap:22px;margin-bottom:50px}
+  .un-fig{height:230px}
+  .un-body{padding:0;border:0;gap:22px}
+  .un-time{font-size:45px;line-height:52px}
+}
+@media (prefers-reduced-motion:reduce){.un-label i{animation:none}}
+.un-body>div+div{margin-top:28px}
+
+/* ---------- opening: sunset photo with the name over it (2026-12-28, replaced the video) ----------
+   Follows the poster the team made ("โปสเตอร์ตลาดน้ำพัทยายามพระอาทิตย์ตก" in the Drive folder "hero pic"):
+   a small spaced place name, a thin gold rule, the name large in cream, the main line, a framed button. */
+.hero-photo{display:flex;align-items:center;color:#f3e4c3;background:#1c140c;--hg:#d9b676}
+.hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:phero-zoom 18s ease-out both}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,13,5,.82),rgba(22,13,5,.5) 36%,rgba(22,13,5,0) 66%),linear-gradient(to bottom,rgba(0,0,0,.45),transparent 24%)}
+[dir=rtl] .hero-photo>img,[dir=rtl] .hero-photo::after{transform:scaleX(-1);animation:none}
+.hero-text{position:relative;z-index:1;padding-top:70px}
+.hero-text>*{animation:phero-up 1.1s cubic-bezier(.2,.7,.2,1) both}
+.hero-place{font-size:15px;line-height:20px;letter-spacing:.42em;text-transform:uppercase;color:var(--hg);animation-delay:2.1s}
+html[lang=th] .hero-place,html[lang=zh-Hans] .hero-place{letter-spacing:.3em}
+html[lang=ar] .hero-place{letter-spacing:0}
+.hero-rule{display:block;position:relative;width:300px;max-width:70%;height:1px;margin:18px 0 26px;background:linear-gradient(90deg,transparent,var(--hg) 18%,var(--hg) 82%,transparent);animation-delay:2.2s}
+.hero-rule b{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px 0 0 -5px;border:1px solid var(--hg);background:#2a1c0e;transform:rotate(45deg)}
+.hero-text h1{font-weight:300;font-size:clamp(52px,7.4vw,112px);line-height:.98;max-width:5.6em;color:#f6e7c6;text-shadow:0 2px 24px rgba(0,0,0,.45);animation-delay:2.3s}
+html[lang=th] .hero-text h1{font-size:clamp(44px,5.6vw,84px);line-height:1.3;max-width:8em}
+html[lang=zh-Hans] .hero-text h1{font-size:clamp(44px,5.6vw,84px);line-height:1.2;max-width:6em}
+html[lang=ar] .hero-text h1{font-size:clamp(44px,6vw,90px);line-height:1.25}
+.hero-line{max-width:440px;font-size:21px;line-height:32px;margin-top:26px;color:#f3e4c3;animation-delay:2.5s}
+.hero-hours{font-size:14px;line-height:24px;margin-top:10px;color:rgba(243,228,195,.72);animation-delay:2.6s}
+.hero-cta{display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin-top:34px;animation-delay:2.75s}
+.hero-btn{position:relative;display:inline-flex;align-items:center;gap:22px;height:58px;padding:0 30px 0 34px;font-size:18px;color:#f6e7c6;text-decoration:none;border:1px solid var(--hg);background:rgba(60,36,12,.55);transition:background .3s,color .3s}
+.hero-btn::before{content:"";position:absolute;inset:4px;border:1px solid rgba(217,182,118,.45);pointer-events:none}
+.hero-btn svg{width:9px;height:15px;transition:transform .3s}
+.hero-btn:hover{background:var(--hg);color:#22160a}
+.hero-btn:hover svg{transform:translateX(5px)}
+[dir=rtl] .hero-btn svg{transform:scaleX(-1)}
+.hero-link{font-size:17px;color:#f6e7c6;text-decoration:none;border-bottom:1px solid var(--hg);padding-bottom:3px}
+.hero-link:hover{color:var(--hg)}
+@media (max-width:980px){
+  .hero-photo{align-items:flex-end}
+  .hero-photo>img{object-position:72% center}
+  .hero-photo::after{background:linear-gradient(to top,rgba(22,13,5,.94),rgba(22,13,5,.8) 45%,rgba(22,13,5,.15) 72%,rgba(0,0,0,.3))}
+  .hero-text{padding-bottom:120px}
+  .hero-place{font-size:12px}
+  .hero-rule{margin:14px 0 18px;width:220px}
+  .hero-line{font-size:18px;line-height:28px;margin-top:16px}
+  .hero-cta{margin-top:24px;gap:22px}
+  .hero-btn{height:52px;padding:0 24px 0 26px;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.hero-photo>img,.hero-text>*{animation:none}}

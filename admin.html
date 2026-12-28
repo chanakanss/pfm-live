@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard · Pattaya Floating Market</title>
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- STAFF DASHBOARD. Started as a browser-only demo on 2026-12-23; since 2026-12-26 it signs staff in and saves to the
+     database (Supabase) through js/backend.js: bookings, the editable sections (table site_content), photos, the team.
+     What each person may do is enforced by the database's lock rules (supabase/*.sql), not by this page. -->
+<style>
+:root{
+  /* layout: dark menu on the left, editor in the middle, phone preview of the site on the right */
+  --ink:#1c1c1c; --grey:#5a5a5a; --soft:#8d8d8d; --bg:#f3f3f3; --card:#fff; --dark:#272727; --stone:#d7d6ca;
+  --gold:#a87010; --hair:rgba(0,0,0,.13); --ok:#2e7d4f; --bad:#b3372c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Niramit","Helvetica Neue",-apple-system,"Segoe UI","PingFang SC","Noto Sans Thai",Tahoma,sans-serif;font-size:15px;line-height:24px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-weight:400}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) 440px;height:100%}
+
+/* menu */
+.side{background:var(--dark);color:#fff;display:flex;flex-direction:column;padding:26px 0 18px;overflow:auto}
+.side .mark{width:54px;height:68px;margin:0 26px 6px;background:#fff;-webkit-mask:url(images/logo-pfm.png) center/contain no-repeat;mask:url(images/logo-pfm.png) center/contain no-repeat}
+.side .who{padding:0 26px 20px;font-size:13px;color:rgba(255,255,255,.6)}
+.side nav{display:flex;flex-direction:column}
+.side nav button{all:unset;cursor:pointer;padding:11px 26px;font-size:15px;color:rgba(255,255,255,.72);border-inline-start:3px solid transparent}
+.side nav button:hover{color:#fff}
+.side nav button.on{color:#fff;border-color:var(--gold);background:rgba(255,255,255,.07)}
+.side nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.side .foot{margin-top:auto;padding:18px 26px 0;display:flex;flex-direction:column;gap:8px}
+.side .foot a,.side .foot button{all:unset;cursor:pointer;font-size:13px;color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px}
+.side .foot a:hover,.side .foot button:hover{color:#fff}
+
+/* editor */
+.main{overflow:auto;padding:0 34px 80px}
+.note{margin:22px 0 0;padding:10px 14px;background:#fbf4e3;border:1px solid #e6d3a3;border-radius:8px;font-size:13.5px;line-height:21px;color:#5c4308}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 18px;position:sticky;top:0;background:var(--bg);z-index:3}
+.head h1{font-size:30px;line-height:36px}
+.head p{color:var(--grey);font-size:14px}
+.saved{font-size:13px;color:var(--ok);white-space:nowrap;opacity:0;transition:opacity .3s}
+.saved.show{opacity:1}
+.headr{display:flex;align-items:center;gap:14px}
+.langsw{display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden;background:#fff}
+.langsw button{all:unset;cursor:pointer;padding:5px 13px;font-size:13.5px;line-height:22px;color:var(--grey)}
+.langsw button.on{background:var(--dark);color:#fff}
+.langsw button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+body.locked .app{display:none}
+.gate{display:none}
+body.locked .gate{display:flex;min-height:100%;align-items:center;justify-content:center;padding:24px;background:var(--dark)}
+.gbox{width:100%;max-width:380px;background:#fff;border-radius:12px;padding:30px 28px 24px;display:flex;flex-direction:column}
+.gmark{width:54px;height:54px;background:var(--ink);-webkit-mask:url(images/logo-pfm.png) center/contain no-repeat;mask:url(images/logo-pfm.png) center/contain no-repeat;margin-bottom:14px}
+.gbox h1{font-size:24px;line-height:32px;font-weight:400}
+.gbox p{color:var(--grey);font-size:14px;line-height:22px;margin-bottom:10px}
+.gbox label{font-size:13px;color:var(--grey);margin-top:10px}
+.gbox input{width:100%;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:7px;background:#fff;font-size:16px}
+.gbox .gmsg{min-height:22px;margin:12px 0 4px;color:var(--bad)}
+.gbox .gmsg.good{color:var(--ok)}
+.gbox .btn{height:44px;font-size:15px}
+.glink{all:unset;cursor:pointer;margin-top:12px;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.glink:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.glang{align-self:flex-start;margin-top:20px}
+.me{padding:0 26px;margin-bottom:10px;font-size:12.5px;line-height:18px;color:rgba(255,255,255,.6);word-break:break-all}
+.me b{display:block;color:#fff;font-weight:400;font-size:13.5px}
+.saved.bad{color:var(--bad);opacity:1}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--hair)}
+.trow:first-of-type{border-top:0}
+.trow small{display:block;color:var(--grey);font-size:13px}
+.trow b{font-weight:400;word-break:break-all}
+.tform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.tform label{flex:1 1 220px}
+.tmsg{min-height:20px;margin-top:8px;font-size:13.5px;color:var(--bad)}
+.col{display:flex;flex-direction:column;gap:16px;max-width:720px}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:18px 20px}
+.card h2{font-size:18px;line-height:26px;margin-bottom:2px}
+.card .sub{color:var(--grey);font-size:13.5px;line-height:21px;margin-bottom:12px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.row+.row{margin-top:12px}
+.f{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:0}
+.f.sm{flex:0 0 120px}
+.f>span{font-size:12.5px;color:var(--grey)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{width:100%;height:40px;padding:0 11px;border:1px solid var(--hair);border-radius:7px;background:#fff}
+textarea{height:auto;padding:8px 11px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,112,16,.15)}
+.money{position:relative}
+.money input{padding-inline-end:46px;font-variant-numeric:tabular-nums}
+.money::after{content:"THB";position:absolute;inset-inline-end:11px;bottom:8px;font-size:12px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 15px;border:1px solid var(--ink);border-radius:7px;background:#fff;cursor:pointer;font-size:14px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#000}
+.btn.quiet{border-color:var(--hair);color:var(--grey)}
+.btn.quiet:hover{background:#eee;color:var(--ink)}
+.btn.bad{border-color:transparent;color:var(--bad);padding:0 8px}
+.btn.bad:hover{background:#f7e4e1;color:var(--bad)}
+.btn.sq{width:34px;padding:0}
+
+/* on/off switch */
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{flex:none;width:40px;height:23px;border-radius:12px;background:#c9c9c9;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(17px)}
+.sw input:focus-visible+i{outline:2px solid var(--gold);outline-offset:2px}
+
+/* photo field */
+.ph{display:flex;gap:14px;align-items:center}
+.ph .pic{flex:none;width:92px;height:92px;border-radius:8px;overflow:hidden;background:#dcdad0;display:flex;align-items:center;justify-content:center}
+.ph .pic.wide{width:138px}
+.ph .pic.tall{width:92px;height:122px}
+.ph .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .pic b{width:30%;height:38%;background:#fff;-webkit-mask:url(images/logo-pfm.png) center/contain no-repeat;mask:url(images/logo-pfm.png) center/contain no-repeat}
+.ph .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ph small{color:var(--soft);font-size:12.5px;line-height:18px}
+.ph input[type=file]{position:absolute;opacity:0;width:0;height:0}
+.ph label.btn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+
+/* lists */
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--hair)}
+.item:first-of-type{border-top:0;padding-top:4px}
+.item .tools{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 4px 0 12px;border-radius:17px;background:#ecebe4;font-variant-numeric:tabular-nums}
+.chip button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;text-align:center;line-height:22px;color:var(--grey)}
+.chip button:hover{background:#d6d4c8;color:var(--ink)}
+.chip button:focus-visible{outline:2px solid var(--gold)}
+.addtime{display:flex;gap:6px}
+.addtime input{width:118px;height:34px}
+.addtime .btn{height:34px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;line-height:19px;background:#e4efe8;color:var(--ok)}
+.pill.off{background:#eee;color:var(--grey)}
+.pill.warn{background:#fbf0d6;color:#7a5606}
+
+/* bookings */
+.col.wide{max-width:none}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:14px 16px}
+.tile span{display:block;font-size:13px;color:var(--grey);line-height:19px}
+.tile b{display:block;font-weight:400;font-size:28px;line-height:36px;font-variant-numeric:tabular-nums}
+.tile small{font-size:12.5px;color:var(--soft)}
+.tile.hot{border-color:#e6d3a3;background:#fbf4e3}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;margin-top:6px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;line-height:16px;text-align:center;color:var(--grey)}
+.week i{display:block;width:100%;max-width:46px;border-radius:4px 4px 0 0;background:var(--stone);min-height:3px}
+.week .now i{background:var(--gold)}
+.week b{font-weight:400;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.btools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.btools .f{flex:0 1 150px}
+.btools .f.grow{flex:1 1 180px}
+.btools .gap{flex:1 1 0}
+.bcount{font-size:13.5px;color:var(--grey);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.bk{width:100%;border-collapse:collapse;min-width:560px}
+table.bk th{font-weight:400;font-size:12.5px;color:var(--grey);text-align:start;padding:6px 10px 6px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.bk td{padding:11px 10px 11px 0;border-bottom:1px solid var(--hair);vertical-align:top;font-size:14.5px;line-height:21px}
+table.bk tr:last-child td{border-bottom:0}
+table.bk small{display:block;font-size:12.5px;line-height:18px;color:var(--grey);overflow-wrap:anywhere}
+table.bk b{font-weight:400}
+table.bk td:first-child{white-space:nowrap}
+table.bk .r{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.bk tr.st-cancelled td{color:var(--soft)}
+table.bk tr.st-cancelled td b{text-decoration:line-through}
+select.stsel{height:34px;width:128px;padding:0 8px;border-radius:17px;font-size:13.5px;border:1px solid transparent}
+select.st-new{background:#fbf0d6;color:#7a5606}
+select.st-confirmed{background:#e2ecf5;color:#1f4f7a}
+select.st-arrived{background:#e4efe8;color:var(--ok)}
+select.st-cancelled{background:#eee;color:var(--grey)}
+.ex{display:inline-block;padding:0 7px;border-radius:9px;font-size:11.5px;line-height:17px;border:1px dashed var(--soft);color:var(--grey);vertical-align:1px}
+.textbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.textbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* printed sheets: the dashboard hides and only the sheet shows */
+#print{display:none;padding:24px;background:#fff;color:#000}
+body.showprint .app{display:none}
+body.showprint #print{display:block}
+body.showprint,html:has(body.showprint){height:auto;background:#fff}
+#print h1{font-size:24px;line-height:32px}
+#print .sub{font-size:14px;margin:2px 0 14px;color:#333}
+#print table{width:100%;border-collapse:collapse}
+#print th{font-weight:400;font-size:12px;text-align:start;border-bottom:1.5px solid #000;padding:5px 8px 5px 0}
+#print td{font-size:13px;line-height:19px;border-bottom:1px solid #999;padding:6px 8px 6px 0;vertical-align:top}
+#print .r{text-align:end;white-space:nowrap;padding-right:18px}
+#print.day td{font-size:17px;line-height:25px;padding:10px 8px 10px 0}
+#print.day th{font-size:14px}
+#print.day h1{font-size:30px;line-height:40px}
+#print .box{display:inline-block;width:22px;height:22px;border:1.5px solid #000;vertical-align:-4px}
+#print .sum{margin-top:14px;font-size:16px}
+#print tr{break-inside:avoid}
+@page{margin:12mm}
+@media print{#print{padding:0}}
+
+/* preview */
+.view{border-inline-start:1px solid var(--hair);background:#e9e8e2;display:flex;flex-direction:column;align-items:center;padding:22px 0 0;min-height:0}
+.view .bar{display:flex;align-items:center;justify-content:space-between;width:390px;margin-bottom:12px;font-size:13px;color:var(--grey)}
+.view .bar a{color:var(--ink)}
+.view iframe{flex:1;width:390px;border:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 0 0 8px #1d1d1d,0 14px 40px rgba(0,0,0,.25);min-height:0}
+
+@media (max-width:1180px){
+  .app{grid-template-columns:200px minmax(0,1fr)}
+  .view{display:none}
+}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  html,body{height:auto}
+  .app{display:block}
+  .side{flex-direction:row;align-items:center;padding:0;position:sticky;top:0;z-index:5}
+  .side .mark,.side .who,.side .foot{display:none}
+  .side nav{flex-direction:row;overflow-x:auto}
+  .side nav button{padding:13px 14px;white-space:nowrap;border-inline-start:0;border-bottom:3px solid transparent}
+  .main{padding:0 16px 60px;overflow:visible}
+  .head{position:static}
+  .item{grid-template-columns:1fr}
+  .names{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate"></div>
+<div class="app">
+  <aside class="side">
+    <div class="mark" aria-hidden="true"></div>
+    <div class="who" id="who">Staff dashboard · demo</div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="me" id="me"></div>
+    <div class="foot">
+      <a href="index.html" target="_blank" rel="noopener" id="openSite">Open the website</a>
+      <button type="button" id="reset">Undo all changes</button>
+      <button type="button" id="signout">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <p class="note" id="demoNote"></p>
+    <div class="head">
+      <div><h1 id="title"></h1><p id="lead"></p></div>
+      <div class="headr"><span class="saved" id="saved" role="status">Saved ✓</span><div class="langsw" id="langsw" role="group" aria-label="Language / ภาษา"></div></div>
+    </div>
+    <div class="col" id="body"></div>
+  </main>
+
+  <aside class="view" aria-label="Preview of the website">
+    <div class="bar"><span id="pvLabel">Preview on a phone</span><a id="full" href="index.html" target="_blank" rel="noopener">Open full page</a></div>
+    <iframe id="frame" title="Website preview" src="about:blank"></iframe>
+  </aside>
+</div>
+
+<div id="print" aria-hidden="true"></div>
+
+<script src="js/backend.js?v=1"></script>
+<script src="js/content.js?v=44"></script>
+<script src="js/xlsx-lite.js?v=1"></script>
+<script src="js/i18n.js?v=44"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "pfm_admin";
+  var KEYS = ["hours", "contact", "pricesAreSample", "tickets", "addons", "scheduleIsSample", "shows", "activities", "shopIsSample", "products", "poster"];
+  var BASE = window.PFM_DEFAULT, TEXT = window.PFM_TEXT || {};
+  var DB = window.PFM_DB, ME = null;             // the database connection (js/backend.js) and the signed-in staff member
+  var S = {}, SENT = {};                         // what the dashboard is editing, and what the database already holds
+  function initS() { KEYS.forEach(function (k) { S[k] = JSON.parse(JSON.stringify(window.PFM[k])); SENT[k] = JSON.stringify(S[k]); }); }
+  initS();
+
+  var $ = function (q) { return document.querySelector(q); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, S); }
+  function set(path, v) { var p = path.split("."), last = p.pop(), o = p.reduce(function (o, k) { return o[k]; }, S); o[last] = v; }
+
+  /* ---------- language: Thai or English, for the staff screens only ----------
+     Every sentence is written in English in the code; L() looks up its Thai version in TH below.
+     To change a Thai wording, edit it in TH. A sentence missing from TH shows in English. */
+  var LANG = (function () {
+    var v = null; try { v = localStorage.getItem("pfm_admin_lang"); } catch (e) {}
+    return v === "th" || v === "en" ? v : (/^th/i.test(navigator.language || "") ? "th" : "en");
+  })();
+  var TH = {
+    "Shop orders": "คำสั่งซื้อของที่ระลึก", "Every order request sent from the Shop page on the website.": "คำสั่งซื้อทุกรายการที่ส่งมาจากหน้าร้านค้าบนเว็บไซต์",
+    "No shop orders yet. Orders sent from the Shop page appear here.": "ยังไม่มีคำสั่งซื้อ คำสั่งซื้อที่ส่งมาจากหน้าร้านค้าจะแสดงที่นี่",
+    "order": "รายการ", "orders": "รายการ", "Sent": "ส่งเมื่อ", "Customer": "ลูกค้า", "Items": "สินค้า", "Handed over": "ส่งมอบแล้ว",
+    "Delete": "ลบ", "Delete the booking of {name}? This cannot be undone.": "ลบการจองของ {name}? ลบแล้วกู้คืนไม่ได้",
+    "Delete the order of {name}? This cannot be undone.": "ลบคำสั่งซื้อของ {name}? ลบแล้วกู้คืนไม่ได้",
+    "Change history": "ประวัติการแก้ไข", "The last 100 changes made in this dashboard: who changed which section, and when.": "การแก้ไข 100 ครั้งล่าสุดในระบบหลังบ้าน: ใครแก้ส่วนไหน และเมื่อไร",
+    "No changes yet.": "ยังไม่มีการแก้ไข", "When": "เมื่อ", "Who": "ผู้แก้ไข", "Section": "ส่วน", "What": "รายการ",
+    "Changed": "แก้ไข", "Put back to the original": "คืนค่าเดิม", "Status of order": "สถานะคำสั่งซื้อของ",
+    "Staff dashboard": "ระบบหลังบ้าน",
+    "Changes save by themselves and show on the website for every visitor.": "การแก้ไขจะบันทึกเองโดยอัตโนมัติ และแสดงบนเว็บไซต์ให้ผู้เข้าชมทุกคนเห็น",
+    "Saving…": "กำลังบันทึก…", "Not saved": "ยังไม่ได้บันทึก",
+    "The change could not be saved. Check the internet connection and try again.": "บันทึกการแก้ไขไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "Your sign-in has ended. Please sign in again.": "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง",
+    "The photo could not be uploaded. Check the internet connection and try again.": "อัปโหลดรูปไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "Sign in": "เข้าสู่ระบบ", "Sign out": "ออกจากระบบ", "Staff sign-in": "เข้าสู่ระบบสำหรับทีมงาน", "For the market's team only.": "สำหรับทีมงานของตลาดเท่านั้น",
+    "Password": "รหัสผ่าน", "New password": "รหัสผ่านใหม่",
+    "First time here? Create your password": "เข้าใช้ครั้งแรก? ตั้งรหัสผ่าน", "I already have a password": "มีรหัสผ่านแล้ว", "Forgot your password?": "ลืมรหัสผ่าน?",
+    "Create your password": "ตั้งรหัสผ่าน", "Create password": "ตั้งรหัสผ่าน", "Choose a new password": "ตั้งรหัสผ่านใหม่", "Save new password": "บันทึกรหัสผ่านใหม่",
+    "Use the email the owner invited. Choose a password of at least 10 characters.": "ใช้อีเมลที่เจ้าของระบบเชิญไว้ และตั้งรหัสผ่านอย่างน้อย 10 ตัวอักษร",
+    "The password needs at least 10 characters.": "รหัสผ่านต้องมีอย่างน้อย 10 ตัวอักษร",
+    "Wrong email or password.": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "Please open the email we sent you and press the link first.": "กรุณาเปิดอีเมลที่ส่งไปและกดลิงก์ยืนยันก่อน",
+    "This email has not been invited. Ask the owner to invite you.": "อีเมลนี้ยังไม่ได้รับเชิญ กรุณาให้เจ้าของระบบเชิญก่อน",
+    "This account is not on the staff list. Ask the owner to invite you.": "บัญชีนี้ไม่อยู่ในรายชื่อทีมงาน กรุณาให้เจ้าของระบบเชิญก่อน",
+    "We sent a link to {email}. Open the email, press the link, then sign in here.": "ส่งลิงก์ไปที่ {email} แล้ว กรุณาเปิดอีเมล กดลิงก์ แล้วกลับมาเข้าสู่ระบบที่นี่",
+    "Type your email above first.": "กรุณาพิมพ์อีเมลด้านบนก่อน",
+    "If that email is on the staff list, a link to set a new password is on its way.": "หากอีเมลนี้อยู่ในรายชื่อทีมงาน ระบบได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปแล้ว",
+    "Too many tries. Please wait a few minutes and try again.": "ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่",
+    "Could not reach the server. Check the internet connection.": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต",
+    "Something went wrong. Please try again.": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง", "Please wait…": "กรุณารอสักครู่…",
+    "That does not look like an email address.": "รูปแบบอีเมลไม่ถูกต้อง",
+    "Owner": "เจ้าของ", "Admin": "ผู้ดูแล", "Team": "ทีมงาน", "you": "คุณ",
+    "Who can sign in to this dashboard. Only the owner can invite or remove people.": "ผู้ที่เข้าใช้ระบบหลังบ้านนี้ได้ เฉพาะเจ้าของเท่านั้นที่เชิญหรือนำคนออกได้",
+    "People with access": "ผู้ที่เข้าใช้ได้", "Invite someone": "เชิญทีมงาน", "Invite": "เชิญ", "Role": "สิทธิ์",
+    "Type their email and press Invite. Then ask them to open this dashboard, press “First time here? Create your password”, and use the same email.": "พิมพ์อีเมลแล้วกด “เชิญ” จากนั้นแจ้งให้เขาเปิดระบบหลังบ้านนี้ กด “เข้าใช้ครั้งแรก? ตั้งรหัสผ่าน” แล้วใช้อีเมลเดียวกัน",
+    "Admin: can edit the website and see bookings": "ผู้ดูแล: แก้ไขเว็บไซต์และดูการจองได้", "Owner: can also invite and remove people": "เจ้าของ: เชิญและนำคนออกได้ด้วย",
+    "Waiting to join": "รอเข้าร่วม", "Cancel invitation": "ยกเลิกคำเชิญ",
+    "Remove {email} from the team? They will no longer be able to use this dashboard.": "นำ {email} ออกจากทีมงาน? เขาจะใช้ระบบหลังบ้านนี้ไม่ได้อีก",
+    "That person is already invited or already on the team.": "อีเมลนี้ได้รับเชิญแล้วหรืออยู่ในทีมงานแล้ว",
+    "The status could not be saved. Check the internet connection and try again.": "บันทึกสถานะไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "Staff dashboard · demo": "ระบบหลังบ้าน · ตัวอย่าง",
+    "Open the website": "เปิดเว็บไซต์", "Undo all changes": "ยกเลิกการแก้ไขทั้งหมด", "Saved ✓": "บันทึกแล้ว ✓",
+    "Preview on a phone": "ตัวอย่างบนมือถือ", "Open full page": "เปิดเต็มหน้า", "Sections": "เมนู",
+    "<b>Demo.</b> Changes save by themselves in this browser and show on the preview site on this computer. Visitors do not see them yet. The real dashboard will have a staff login and will change the live site.":
+      "<b>ตัวอย่าง</b> การแก้ไขจะบันทึกเองในเบราว์เซอร์นี้ และแสดงบนเว็บไซต์ตัวอย่างในเครื่องนี้เท่านั้น ลูกค้ายังไม่เห็น ระบบจริงจะมีการเข้าสู่ระบบของพนักงาน และแก้ไขเว็บไซต์จริงได้",
+    /* menu */
+    "Bookings": "การจอง", "Every request sent from the Book page on the website.": "คำขอจองทุกรายการที่ส่งมาจากหน้าจองบัตรบนเว็บไซต์",
+    "Shop items": "สินค้าในร้าน", "Items for sale on the Shop page.": "สินค้าที่ขายในหน้าร้านค้า",
+    "Pop-up poster": "โปสเตอร์ป๊อปอัป", "The poster that opens on the home page for a special occasion.": "โปสเตอร์ที่เปิดขึ้นในหน้าแรกสำหรับโอกาสพิเศษ",
+    "Tickets and add-ons": "บัตรและบริการเสริม", "Prices on the Tickets and Book pages.": "ราคาที่แสดงในหน้าบัตรเข้าชมและหน้าจองบัตร",
+    "Show times": "รอบการแสดง", "Rounds for each show. The website highlights the next round by itself.": "รอบของแต่ละการแสดง เว็บไซต์จะเน้นรอบถัดไปให้เอง",
+    "Activities": "กิจกรรม", "Photos and prices on the Activities page.": "รูปภาพและราคาในหน้ากิจกรรม",
+    "Hours and contact": "เวลาทำการและการติดต่อ", "Opening hours and how visitors reach the market.": "เวลาเปิดปิด และช่องทางที่ลูกค้าติดต่อตลาด",
+    /* shared */
+    "Adult ticket": "บัตรผู้ใหญ่", "Child ticket": "บัตรเด็ก", "Rowing boat ride": "ล่องเรือพาย", "Thai costume": "ชุดไทย",
+    "Price": "ราคา", "Adult": "ผู้ใหญ่", "Child": "เด็ก", "not set": "ยังไม่กำหนด", "Change photo": "เปลี่ยนรูป", "Upload photo": "อัปโหลดรูป", "Remove photo": "ลบรูป",
+    "“Sample” badge": "ป้าย “ตัวอย่าง”",
+    "Keep this on until the values here are the market's real ones. While it is on, the website marks them as samples.": "เปิดไว้จนกว่าข้อมูลในหน้านี้จะเป็นข้อมูลจริงของตลาด ระหว่างที่เปิด เว็บไซต์จะแสดงว่าเป็นข้อมูลตัวอย่าง",
+    "Show the “Sample” badge on the website": "แสดงป้าย “ตัวอย่าง” บนเว็บไซต์",
+    "This browser has no room left for more photos in the demo. Remove a photo, or use a smaller one. (The real dashboard will not have this limit.)": "เบราว์เซอร์นี้เก็บรูปในระบบตัวอย่างได้ไม่พอแล้ว กรุณาลบรูปออกบ้าง หรือใช้รูปที่เล็กลง (ระบบจริงไม่มีข้อจำกัดนี้)",
+    "That file could not be opened as a photo. Please choose a JPG or PNG picture.": "เปิดไฟล์นี้เป็นรูปภาพไม่ได้ กรุณาเลือกรูป JPG หรือ PNG",
+    "Undo every change made in this dashboard and go back to the original values?": "ยกเลิกการแก้ไขทั้งหมดในระบบนี้ และกลับไปใช้ค่าเดิมใช่ไหม",
+    /* shop */
+    "Square photos look best.": "รูปสี่เหลี่ยมจัตุรัสจะสวยที่สุด", "Name (English)": "ชื่อ (อังกฤษ)", "Ready for sale": "พร้อมขาย",
+    "Move up": "เลื่อนขึ้น", "Move down": "เลื่อนลง", "Delete": "ลบ", "items": "รายการ", "item": "รายการ",
+    "Switch “Ready for sale” off to show an item as sold out.": "ปิด “พร้อมขาย” เพื่อแสดงว่าสินค้าหมด", "Add an item": "เพิ่มสินค้า", "No items yet.": "ยังไม่มีสินค้า",
+    "New item": "สินค้าใหม่", "this item": "สินค้านี้", "Delete “{x}” from the shop?": "ลบ “{x}” ออกจากร้านใช่ไหม",
+    /* poster */
+    "Off": "ปิดอยู่", "On, but today is outside the dates": "เปิดอยู่ แต่วันนี้อยู่นอกช่วงวันที่", "Showing today": "กำลังแสดงวันนี้",
+    "When it shows": "ช่วงเวลาที่แสดง", "Home page only, between the two dates.": "แสดงเฉพาะหน้าแรก ระหว่างวันที่สองวันนี้",
+    "Show the poster": "แสดงโปสเตอร์", "From": "ตั้งแต่", "To": "ถึง", "Show it only once a day to each visitor": "แสดงให้ผู้เข้าชมแต่ละคนเพียงวันละครั้ง",
+    "Finished poster": "โปสเตอร์สำเร็จรูป", "Upload a poster the designer made. It fills the whole pop-up and replaces the photo and words below.": "อัปโหลดโปสเตอร์ที่ออกแบบเสร็จแล้ว จะแสดงเต็มป๊อปอัป และใช้แทนรูปกับข้อความด้านล่าง",
+    "Upright posters work best.": "โปสเตอร์แนวตั้งจะเหมาะที่สุด", "Or: photo and words": "หรือ: รูปภาพและข้อความ",
+    "Used when there is no finished poster. Leave the words empty to show the standard text.": "ใช้เมื่อไม่มีโปสเตอร์สำเร็จรูป เว้นข้อความว่างไว้เพื่อแสดงข้อความมาตรฐาน",
+    "Heading": "หัวข้อ", "Text": "ข้อความ", "Songkran on the water": "สงกรานต์ริมน้ำ", "13–15 April. Water blessing, parade boats and music all day.": "13–15 เมษายน สรงน้ำพระ ขบวนเรือ และดนตรีตลอดวัน",
+    "Your own words show the same in every language.": "ข้อความที่พิมพ์เองจะแสดงเหมือนกันทุกภาษา",
+    "Button": "ปุ่ม", "Where the button under the poster takes the visitor.": "ปุ่มใต้โปสเตอร์จะพาผู้เข้าชมไปที่หน้าไหน", "Opens": "เปิดหน้า",
+    "Shows": "การแสดง", "Tickets": "บัตรเข้าชม", "Shop": "ร้านค้า", "Book tickets": "จองบัตร",
+    /* tickets */
+    "Entry tickets": "บัตรเข้าชม", "Price for one person.": "ราคาต่อหนึ่งคน", "Add-ons": "บริการเสริม", "Charged for each person, on top of the entry ticket.": "คิดเพิ่มต่อคน นอกเหนือจากบัตรเข้าชม",
+    /* shows */
+    "rounds a day": "รอบต่อวัน", "Remove": "ลบ", "New round time": "เวลารอบใหม่", "Add round": "เพิ่มรอบ",
+    /* activities */
+    "An empty price shows “Price to be confirmed”. An activity without a photo shows as a plain row.": "ถ้าเว้นราคาว่าง เว็บไซต์จะแสดงว่า “ราคารอยืนยัน” กิจกรรมที่ไม่มีรูปจะแสดงเป็นแถวข้อความ",
+    /* contact */
+    "Opening hours": "เวลาทำการ", "Every day.": "ทุกวัน", "Opens ": "เปิด", "Closes": "ปิด", "Ticket desk closes": "ปิดขายบัตร",
+    "Contact": "การติดต่อ", "Booking and shop requests go to the email address. Leave LINE or WhatsApp empty to hide that channel.": "คำขอจองและคำสั่งซื้อจะส่งมาที่อีเมลนี้ เว้น LINE หรือ WhatsApp ว่างไว้เพื่อซ่อนช่องทางนั้น",
+    "Phone": "โทรศัพท์", "Email": "อีเมล", "LINE ID": "LINE ID", "WhatsApp number (digits only)": "เบอร์ WhatsApp (ตัวเลขเท่านั้น)",
+    /* bookings */
+    "New": "ใหม่", "Confirmed": "ยืนยันแล้ว", "Arrived": "มาถึงแล้ว", "Cancelled": "ยกเลิก",
+    "Website form": "ฟอร์มบนเว็บ", "Copied": "คัดลอก", "LINE": "LINE",
+    "booking": "รายการจอง", "bookings": "รายการจอง", "visitors": "คน", "adult": "ผู้ใหญ่", "adults": "ผู้ใหญ่", "child": "เด็ก", "children": "เด็ก",
+    "Visitors today": "ผู้เข้าชมวันนี้", "New, waiting for a reply": "ใหม่ รอตอบกลับ", "mark them Confirmed when answered": "เมื่อตอบแล้ว ให้เปลี่ยนเป็น “ยืนยันแล้ว”",
+    "Next 7 days": "7 วันข้างหน้า", "visitors in": "คน จาก", "Value, next 7 days": "มูลค่า 7 วันข้างหน้า", "THB · requests, not yet paid": "บาท · เป็นคำขอ ยังไม่ได้ชำระเงิน",
+    "Visitors booked, next 7 days": "จำนวนผู้เข้าชมที่จองไว้ 7 วันข้างหน้า", "Today": "วันนี้",
+    "No bookings match. Change the period or the search above.": "ไม่พบรายการจอง ลองเปลี่ยนช่วงวันที่หรือคำค้นหาด้านบน",
+    "Visit date": "วันที่เข้าชม", "Guest": "ผู้จอง", "Party": "จำนวนคน", "Total": "ยอดรวม", "Status": "สถานะ", "Example": "ตัวอย่าง", "Entry only": "บัตรเข้าชมอย่างเดียว",
+    "Status of": "สถานะของ", "Today and later": "วันนี้เป็นต้นไป", "This month": "เดือนนี้", "Past": "ที่ผ่านมาแล้ว", "All": "ทั้งหมด", "All bookings": "การจองทั้งหมด",
+    "Search name, email or reference": "ค้นหาชื่อ อีเมล หรือเลขอ้างอิง", "Download Excel": "ดาวน์โหลด Excel", "Print or save as PDF": "พิมพ์ หรือบันทึกเป็น PDF",
+    "Daily list for the ticket desk": "ใบรายชื่อประจำวันสำหรับจุดขายบัตร", "One page in large type with a tick box beside each name. Cancelled bookings are left out.": "หนึ่งหน้า ตัวอักษรใหญ่ มีช่องให้ติ๊กหน้าชื่อแต่ละคน ไม่รวมรายการที่ยกเลิก",
+    "Day": "วันที่", "Print the daily list": "พิมพ์ใบรายชื่อประจำวัน",
+    "Rows marked “Example” are made-up bookings to show how the screen works.": "แถวที่มีป้าย “ตัวอย่าง” เป็นรายการจองสมมติ เพื่อให้เห็นว่าหน้าจอทำงานอย่างไร",
+    "Remove the example bookings": "ลบรายการจองตัวอย่าง", "Try it: send a request on the Book page in the preview, and it appears here.": "ลองดู: ส่งคำขอจองจากหน้าจองบัตรในตัวอย่าง แล้วรายการจะขึ้นที่นี่",
+    "Remove all the example bookings? Bookings sent from the Book page stay.": "ลบรายการจองตัวอย่างทั้งหมดใช่ไหม รายการที่ส่งมาจากหน้าจองบัตรจะยังอยู่",
+    /* Excel and printed sheets */
+    "Reference": "เลขอ้างอิง", "Name": "ชื่อ", "Country": "ประเทศ", "Adults": "ผู้ใหญ่", "Children": "เด็ก", "Total (THB)": "ยอดรวม (บาท)", "Sent by": "ส่งทาง", "Requested at": "เวลาที่ส่งคำขอ", "Yes": "ใช่",
+    "Bookings · Pattaya Floating Market": "รายการจอง · ตลาดน้ำ 4 ภาค พัทยา", "search": "ค้นหา", "printed": "พิมพ์เมื่อ", "Ref.": "เลขอ้างอิง",
+    "Visitors booked for": "รายชื่อผู้จองเข้าชม", "Pattaya Floating Market · tick the box when the guest arrives": "ตลาดน้ำ 4 ภาค พัทยา · ติ๊กช่องเมื่อผู้จองมาถึง", "No bookings for this day.": "ไม่มีรายการจองในวันนี้"
+  };
+  function L(s, vars) {
+    var out = LANG === "th" && TH[s] ? TH[s] : s;
+    if (vars) Object.keys(vars).forEach(function (k) { out = out.replace("{" + k + "}", vars[k]); });
+    return out;
+  }
+  function count(n, one, many) { return n + " " + L(n === 1 ? one : many); }
+  function loc() { return LANG === "th" ? "th-TH" : "en-GB"; }
+  function siteText(key, fallback) { return (TEXT[LANG] && TEXT[LANG][key]) || (TEXT.en && TEXT.en[key]) || fallback; }
+
+  /* ---------- saving ---------- */
+  var savedT, frameT;
+  function flash() { var el = $("#saved"); el.classList.add("show"); clearTimeout(savedT); savedT = setTimeout(function () { el.classList.remove("show"); }, 1600); }
+  var saveT, busy = false;
+  function mark(text, bad) { var el = $("#saved"); clearTimeout(savedT); el.textContent = L(text); el.classList.toggle("bad", !!bad); el.classList.add("show"); }
+  function save() { clearTimeout(saveT); saveT = setTimeout(push, 500); return true; }     // a short pause, so typing sends once
+  function push() {
+    if (busy) return save();
+    var jobs = [], now = {};
+    KEYS.forEach(function (k) {
+      var j = JSON.stringify(S[k]); if (j === SENT[k]) return;
+      now[k] = j;                                                 // a section equal to the file's own value needs no row
+      jobs.push(j === JSON.stringify(BASE[k]) ? DB.remove("site_content?key=eq." + k) : DB.upsert("site_content", { key: k, value: S[k] }));
+    });
+    if (!jobs.length) return;
+    busy = true; mark("Saving…");
+    Promise.all(jobs).then(function () {
+      busy = false; Object.keys(now).forEach(function (k) { SENT[k] = now[k]; });
+      $("#saved").textContent = L("Saved ✓"); $("#saved").classList.remove("bad"); flash();
+      clearTimeout(frameT); frameT = setTimeout(reloadFrame, 200);
+    }, function (err) {
+      busy = false;
+      if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+      mark("Not saved", true); alert(L("The change could not be saved. Check the internet connection and try again."));
+    });
+  }
+  function reloadFrame() { var f = $("#frame"); try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
+
+  /* ---------- small building blocks ---------- */
+  function field(label, path, o) {
+    o = o || {};
+    var v = get(path), type = o.type || "text";
+    var input = '<input type="' + type + '" id="f-' + path.replace(/\./g, "-") + '" data-p="' + path + '"' + (o.kind ? ' data-k="' + o.kind + '"' : "") +
+      ' value="' + esc(v == null ? "" : v) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + (type === "number" ? ' min="0" step="1" inputmode="numeric"' : "") + (o.dir ? ' dir="' + o.dir + '"' : "") + ">";
+    if (o.money) input = '<div class="money">' + input + "</div>";
+    return '<label class="f' + (o.sm ? " sm" : "") + '"><span>' + label + "</span>" + input + "</label>";
+  }
+  function money(label, path, canBeEmpty) { return field(label, path, { type: "number", kind: canBeEmpty ? "numnull" : "num", money: true, sm: true, ph: canBeEmpty ? L("not set") : "" }); }
+  function sw(label, path, invert) {
+    var v = !!get(path); if (invert) v = !v;
+    return '<label class="sw"><input type="checkbox" id="s-' + path.replace(/\./g, "-") + '" data-p="' + path + '" data-k="' + (invert ? "notbool" : "bool") + '"' + (v ? " checked" : "") + "><i></i><span>" + label + "</span></label>";
+  }
+  function photo(path, o) {
+    o = o || {};
+    var v = get(path), id = "u-" + path.replace(/\./g, "-");
+    return '<div class="ph"><div class="pic ' + (o.shape || "") + '">' + (v ? '<img src="' + esc(v) + '" alt="">' : "<b></b>") + '</div><div class="acts">' +
+      '<label class="btn" for="' + id + '">' + L(v ? "Change photo" : "Upload photo") + '<input type="file" id="' + id + '" accept="image/*" data-up="' + path + '" data-max="' + (o.max || 1000) + '"></label>' +
+      (v ? '<button type="button" class="btn bad" data-rm="' + path + '">' + L("Remove photo") + "</button>" : "") +
+      (o.hint ? "<small>" + o.hint + "</small>" : "") + "</div></div>";
+  }
+  function sampleSwitch(path) {
+    return '<div class="card"><h2>' + L("“Sample” badge") + '</h2><p class="sub">' + L("Keep this on until the values here are the market's real ones. While it is on, the website marks them as samples.") + "</p>" +
+      sw(L("Show the “Sample” badge on the website"), path) + "</div>";
+  }
+  var NAMES = { adult: "Adult ticket", child: "Child ticket", boat: "Rowing boat ride", costume: "Thai costume" };
+  function nameOf(id) { return L(NAMES[id] || id); }
+  function today() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date()); }   // the market's day, wherever the staff member is
+
+  /* ---------- bookings ----------
+     DEMO: bookings live in this browser (key "pfm_bookings"). The Book page on the preview site adds one each time a visitor
+     sends a request; a set of made-up example bookings is added the first time this page opens. The real version reads the database. */
+  var BKEY = "pfm_bookings", B = [], F = { period: "upcoming", status: "all", q: "" };
+  var STATUS = { "new": "New", confirmed: "Confirmed", arrived: "Arrived", cancelled: "Cancelled" };
+  var VIA = { form: "Website form", email: "Email", line: "LINE", copy: "Copied" };
+  var PERIODS = [["today", "Today"], ["next7", "Next 7 days"], ["upcoming", "Today and later"], ["month", "This month"], ["past", "Past"], ["all", "All"]];
+  function loadB() {
+    return DB.get("bookings?select=*&order=visit_date.asc,created_at.asc").then(function (rows) {
+      B = rows.map(function (r) { return { id: r.ref, created: r.created_at, status: r.status, via: r.via || "form", date: r.visit_date, adult: r.adult, child: r.child,
+        addons: r.addons || [], total: r.total, name: r.name, country: r.country || "", email: r.email, phone: r.phone || "", lang: r.lang || "en" }; });
+    });
+  }
+  function saveB() {}
+  function addDays(d, n) { var x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function thb(n) { return LANG === "th" ? num(n) + " บาท" : "THB " + num(n); }
+  function ppl(b) { return (b.adult || 0) + (b.child || 0); }
+  function cname(c) { try { return new Intl.DisplayNames([LANG], { type: "region" }).of(c) || c; } catch (e) { return c || ""; } }
+  function nice(d, long) {
+    try { return new Intl.DateTimeFormat(loc(), long ? { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" } : { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z")); } catch (e) { return d; }
+  }
+  function party(b) {
+    if (LANG === "th") return "ผู้ใหญ่ " + b.adult + (b.child ? " เด็ก " + b.child : "");
+    return b.adult + (b.adult === 1 ? " adult" : " adults") + (b.child ? ", " + b.child + (b.child === 1 ? " child" : " children") : "");
+  }
+  function extras(b) { return (b.addons || []).map(nameOf).join(", "); }
+  function priceOf(id) { var all = S.tickets.concat(S.addons); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i].price; return 0; }
+  function seedB() {
+    try { if (localStorage.getItem(BKEY + "_seeded")) return; } catch (e) { return; }
+    var t0 = today(), now = Date.now();
+    [[0, "Li Wei", "CN", 2, 1, ["boat"], "confirmed", "form", "zh"], [0, "Anna Müller", "DE", 2, 0, [], "arrived", "email", "en"],
+     [0, "Fatima Al-Sayed", "AE", 4, 2, ["boat", "costume"], "confirmed", "line", "ar"], [0, "James Carter", "GB", 1, 0, ["boat"], "new", "form", "en"],
+     [1, "Kenji Sato", "JP", 2, 0, ["costume"], "new", "form", "en"], [1, "Zhang Min", "CN", 6, 0, ["boat"], "confirmed", "form", "zh"],
+     [2, "Sophie Martin", "FR", 2, 2, [], "new", "email", "en"], [3, "Priya Sharma", "IN", 3, 1, ["boat"], "new", "form", "en"],
+     [3, "Omar Hassan", "SA", 5, 3, ["boat"], "confirmed", "form", "ar"], [5, "Emma Johnson", "US", 2, 0, ["boat", "costume"], "new", "form", "en"],
+     [6, "Park Ji-ho", "KR", 2, 0, [], "cancelled", "form", "en"], [9, "Lucas Silva", "BR", 2, 1, ["boat"], "new", "form", "en"],
+     [-1, "Chen Jing", "CN", 4, 0, ["boat"], "arrived", "form", "zh"], [-2, "Ivan Petrov", "RU", 2, 0, [], "arrived", "email", "en"]
+    ].forEach(function (r, i) {
+      var n = r[3] + r[4], tot = r[3] * priceOf("adult") + r[4] * priceOf("child") + r[5].reduce(function (x, a) { return x + n * priceOf(a); }, 0);
+      B.push({ id: "EX-" + (i < 9 ? "0" : "") + (i + 1), sample: true, created: new Date(now - (i + 1) * 5 * 3600e3).toISOString(), status: r[6], via: r[7],
+        date: addDays(t0, r[0]), adult: r[3], child: r[4], addons: r[5], total: tot, name: r[1], country: r[2],
+        email: r[1].toLowerCase().replace(/ü/g, "u").replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "") + "@example.com", phone: "", lang: r[8] });
+    });
+    saveB(); try { localStorage.setItem(BKEY + "_seeded", "1"); } catch (e) {}
+  }
+  function shownB() {
+    var t0 = today(), q = F.q.trim().toLowerCase(), end = F.period === "next7" ? addDays(t0, 6) : "";
+    return B.filter(function (b) {
+      if (F.period === "today" && b.date !== t0) return false;
+      if (F.period === "next7" && (b.date < t0 || b.date > end)) return false;
+      if (F.period === "upcoming" && b.date < t0) return false;
+      if (F.period === "month" && b.date.slice(0, 7) !== t0.slice(0, 7)) return false;
+      if (F.period === "past" && b.date >= t0) return false;
+      if (F.status !== "all" && b.status !== F.status) return false;
+      if (q && (b.name + " " + b.email + " " + b.id + " " + cname(b.country) + " " + (b.phone || "")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.created < b.created ? -1 : 1; });
+  }
+  function sumOf(l, f) { return l.reduce(function (n, b) { return n + f(b); }, 0); }
+  function summary(l) {
+    var live = l.filter(function (b) { return b.status !== "cancelled"; });
+    return count(l.length, "booking", "bookings") + " · " + sumOf(live, ppl) + " " + L("visitors") + " · " + thb(sumOf(live, function (b) { return b.total; }));
+  }
+  function topB() {
+    var t0 = today(), end = addDays(t0, 6), live = B.filter(function (b) { return b.status !== "cancelled"; });
+    var td = live.filter(function (b) { return b.date === t0; }), wk = live.filter(function (b) { return b.date >= t0 && b.date <= end; });
+    var fresh = B.filter(function (b) { return b.status === "new" && b.date >= t0; }).length;
+    var days = [], max = 1, i;
+    for (i = 0; i < 7; i++) { var d = addDays(t0, i), n = sumOf(live.filter(function (b) { return b.date === d; }), ppl); days.push([d, n]); if (n > max) max = n; }
+    return '<div class="tiles">' +
+      '<div class="tile"><span>' + L("Visitors today") + "</span><b>" + sumOf(td, ppl) + "</b><small>" + count(td.length, "booking", "bookings") + "</small></div>" +
+      '<div class="tile' + (fresh ? " hot" : "") + '"><span>' + L("New, waiting for a reply") + "</span><b>" + fresh + "</b><small>" + L("mark them Confirmed when answered") + "</small></div>" +
+      '<div class="tile"><span>' + L("Next 7 days") + "</span><b>" + sumOf(wk, ppl) + "</b><small>" + L("visitors in") + " " + count(wk.length, "booking", "bookings") + "</small></div>" +
+      '<div class="tile"><span>' + L("Value, next 7 days") + "</span><b>" + num(sumOf(wk, function (b) { return b.total; })) + "</b><small>" + L("THB · requests, not yet paid") + "</small></div></div>" +
+      '<div class="card"><h2>' + L("Visitors booked, next 7 days") + '</h2><div class="week">' + days.map(function (x, i) {
+        return "<div" + (i === 0 ? ' class="now"' : "") + "><b>" + x[1] + '</b><i style="height:' + Math.round(x[1] / max * 56) + 'px"></i>' + (i === 0 ? L("Today") : nice(x[0]).replace(",", "")) + "</div>";
+      }).join("") + "</div></div>";
+  }
+  function listB() {
+    var l = shownB();
+    if (!l.length) return '<p class="sub" style="margin:0">' + L("No bookings match. Change the period or the search above.") + "</p>";
+    return '<p class="bcount">' + summary(l) + "</p>" +
+      '<div class="scroll"><table class="bk"><thead><tr><th>' + L("Visit date") + "</th><th>" + L("Guest") + "</th><th>" + L("Party") + '</th><th class="r">' + L("Total") + "</th><th>" + L("Status") + "</th>" + (isOwner() ? "<th></th>" : "") + "</tr></thead><tbody>" +
+      l.map(function (b) {
+        return '<tr class="st-' + esc(b.status) + '"><td><b>' + nice(b.date) + "</b><small>" + esc(b.id) + "</small></td>" +
+          "<td><b>" + esc(b.name) + "</b>" + (b.sample ? ' <span class="ex">' + L("Example") + "</span>" : "") + "<small>" + esc(cname(b.country)) + " · " + esc(b.email) + (b.phone ? " · " + esc(b.phone) : "") + "</small></td>" +
+          "<td>" + party(b) + "<small>" + (esc(extras(b)) || L("Entry only")) + "</small></td>" +
+          '<td class="r">' + thb(b.total) + "<small>" + L(VIA[b.via] || "") + "</small></td>" +
+          '<td><select class="stsel st-' + esc(b.status) + '" data-bstatus="' + esc(b.id) + '" aria-label="' + L("Status of") + " " + esc(b.name) + '">' +
+          Object.keys(STATUS).map(function (k) { return '<option value="' + k + '"' + (b.status === k ? " selected" : "") + ">" + L(STATUS[k]) + "</option>"; }).join("") + "</select></td>" + delCell("bdel", b.id, b.name) + "</tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function drawB() {
+    function opts(list, cur) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? " selected" : "") + ">" + L(o[1]) + "</option>"; }).join(""); }
+    var ex = B.some(function (b) { return b.sample; });
+    return '<div id="b-top" style="display:flex;flex-direction:column;gap:16px">' + topB() + "</div>" +
+      '<div class="card"><div class="btools">' +
+      '<label class="f"><span>' + L("Visit date") + '</span><select id="bf-period" data-bf="period">' + opts(PERIODS, F.period) + "</select></label>" +
+      '<label class="f"><span>' + L("Status") + '</span><select id="bf-status" data-bf="status">' + opts([["all", "All"]].concat(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; })), F.status) + "</select></label>" +
+      '<label class="f grow"><span>' + L("Search name, email or reference") + '</span><input type="text" id="bf-q" data-bf="q" value="' + esc(F.q) + '"></label>' +
+      '<button type="button" class="btn" data-bx="excel">' + L("Download Excel") + '</button><button type="button" class="btn" data-bx="pdf">' + L("Print or save as PDF") + "</button></div>" +
+      '<div id="b-list" style="margin-top:16px">' + listB() + "</div></div>" +
+      '<div class="card"><h2>' + L("Daily list for the ticket desk") + '</h2><p class="sub">' + L("One page in large type with a tick box beside each name. Cancelled bookings are left out.") + "</p>" +
+      '<div class="btools"><label class="f"><span>' + L("Day") + '</span><input type="date" id="b-day" value="' + today() + '"></label><button type="button" class="btn dark" data-bx="day">' + L("Print the daily list") + "</button></div></div>" +
+      (ex ? '<p class="sub" style="margin:0">' + L("Rows marked “Example” are made-up bookings to show how the screen works.") + ' <button type="button" class="textbtn" data-bx="clear">' + L("Remove the example bookings") + "</button></p>" : "") +
+      '<p class="sub" style="margin:0">' + L("Try it: send a request on the Book page in the preview, and it appears here.") + "</p>";
+  }
+  function refreshB() { var a = $("#b-top"), b = $("#b-list"); if (a) a.innerHTML = topB(); if (b) b.innerHTML = listB(); }
+
+  /* ---------- Excel and printed sheets ---------- */
+  function periodName() { var p = PERIODS.filter(function (x) { return x[0] === F.period; })[0]; return L(F.period === "all" ? "All bookings" : p[1]); }
+  function excelB() {
+    var l = shownB(), add = S.addons.map(function (a) { return a.id; });
+    var rows = [["Reference", "Visit date", "Name", "Country", "Email", "Phone", "Adults", "Children"].map(function (h) { return L(h); }).concat(add.map(nameOf), ["Total (THB)", "Status", "Sent by", "Requested at"].map(function (h) { return L(h); }))];
+    l.forEach(function (b) {
+      rows.push([b.id, b.date, b.name, cname(b.country), b.email, b.phone || "", b.adult, b.child].concat(
+        add.map(function (a) { return (b.addons || []).indexOf(a) >= 0 ? L("Yes") : ""; }),
+        [b.total, L(STATUS[b.status] || b.status), L(VIA[b.via] || ""), (b.created || "").slice(0, 16).replace("T", " ")]));
+    });
+    var bytes = window.makeXlsx(rows, [12, 12, 24, 18, 30, 16, 8, 9].concat(add.map(function () { return 16; }), [12, 12, 14, 18]));
+    var url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a");
+    a.href = url; a.download = "bookings-" + today() + ".xlsx"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function sheetList() {
+    var l = shownB();
+    return "<h1>" + L("Bookings · Pattaya Floating Market") + '</h1><p class="sub">' + periodName() + (F.status !== "all" ? " · " + L(STATUS[F.status]) : "") + (F.q.trim() ? " · " + L("search") + " “" + esc(F.q.trim()) + "”" : "") +
+      " · " + summary(l) + " · " + L("printed") + " " + nice(today(), true) + "</p>" +
+      "<table><thead><tr><th>" + [L("Visit date"), L("Ref."), L("Name"), L("Country"), L("Contact"), L("Party"), L("Add-ons")].join("</th><th>") + '</th><th class="r">' + L("Total") + "</th><th>" + L("Status") + "</th></tr></thead><tbody>" +
+      l.map(function (b) {
+        return "<tr><td>" + nice(b.date) + "</td><td>" + esc(b.id) + "</td><td>" + esc(b.name) + "</td><td>" + esc(cname(b.country)) + "</td><td>" + esc(b.email) + (b.phone ? "<br>" + esc(b.phone) : "") +
+          "</td><td>" + party(b) + "</td><td>" + (esc(extras(b)) || "–") + '</td><td class="r">' + thb(b.total) + "</td><td>" + L(STATUS[b.status] || "") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function sheetDay(day) {
+    var l = B.filter(function (b) { return b.date === day && b.status !== "cancelled"; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return "<h1>" + L("Visitors booked for") + " " + nice(day, true) + '</h1><p class="sub">' + L("Pattaya Floating Market · tick the box when the guest arrives") + "</p>" +
+      (l.length ? "<table><thead><tr><th></th><th>" + L("Name") + "</th><th>" + L("Country") + '</th><th class="r">' + L("Adults") + '</th><th class="r">' + L("Children") + "</th><th>" + L("Add-ons") + '</th><th class="r">' + L("Total") + "</th></tr></thead><tbody>" +
+        l.map(function (b) {
+          return '<tr><td><span class="box"></span></td><td>' + esc(b.name) + "</td><td>" + esc(cname(b.country)) + '</td><td class="r">' + b.adult + '</td><td class="r">' + (b.child || "–") +
+            "</td><td>" + (esc(extras(b)) || "–") + '</td><td class="r">' + thb(b.total) + "</td></tr>";
+        }).join("") + '</tbody></table><p class="sum">' + count(l.length, "booking", "bookings") + " · " + L("Adults") + " " + sumOf(l, function (b) { return b.adult; }) + " · " + L("Children") + " " + sumOf(l, function (b) { return b.child || 0; }) + " · " + thb(sumOf(l, function (b) { return b.total; })) + "</p>"
+        : '<p class="sum">' + L("No bookings for this day.") + "</p>");
+  }
+  function printSheet(html, cls) {
+    var el = $("#print"); el.className = cls || ""; el.innerHTML = html; document.body.classList.add("showprint");
+    setTimeout(function () { window.print(); }, 60);
+  }
+  window.addEventListener("afterprint", function () { document.body.classList.remove("showprint"); });
+  setInterval(function () {                       // new requests appear by themselves, once a minute
+    if (ME && cur && cur.id === "bookings" && !document.hidden) loadB().then(refreshB, function () {});
+  }, 60000);
+
+  /* ---------- sections ---------- */
+  var SECTIONS = [
+    { id: "bookings", name: "Bookings", page: "book.html", wide: true, lead: "Every request sent from the Book page on the website.", draw: drawB },
+    { id: "orders", name: "Shop orders", page: "shop.html", wide: true, lead: "Every order request sent from the Shop page on the website.", draw: drawO },
+    { id: "shop", name: "Shop items", page: "shop.html", lead: "Items for sale on the Shop page.", draw: function () {
+      var list = S.products.map(function (p, i) {
+        var b = "products." + i;
+        return '<div class="item">' + photo(b + ".photo", { max: 800, hint: L("Square photos look best.") }) + "<div>" +
+          '<div class="names">' + field(L("Name (English)"), b + ".name.en") + field("ชื่อ (ไทย)", b + ".name.th") + field("名称 (中文)", b + ".name.zh") + field("الاسم (العربية)", b + ".name.ar", { dir: "rtl" }) + "</div>" +
+          '<div class="tools"><div class="row">' + money(L("Price"), b + ".price") + sw(L("Ready for sale"), b + ".inStock") + "</div>" +
+          '<div class="row"><button type="button" class="btn quiet sq" data-move="' + i + ',-1" aria-label="' + L("Move up") + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+          '<button type="button" class="btn quiet sq" data-move="' + i + ',1" aria-label="' + L("Move down") + '"' + (i === S.products.length - 1 ? " disabled" : "") + ">↓</button>" +
+          '<button type="button" class="btn bad" data-delprod="' + i + '">' + L("Delete") + "</button></div></div></div></div>";
+      }).join("");
+      return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>' + count(S.products.length, "item", "items") + '</h2><p class="sub" style="margin:0">' + L("Switch “Ready for sale” off to show an item as sold out.") + "</p></div>" +
+        '<button type="button" class="btn dark" data-addprod>' + L("Add an item") + "</button></div></div>" +
+        '<div class="card">' + (list || '<p class="sub" style="margin:0">' + L("No items yet.") + "</p>") + "</div>" + sampleSwitch("shopIsSample");
+    } },
+    { id: "poster", name: "Pop-up poster", page: "index.html", lead: "The poster that opens on the home page for a special occasion.", draw: function () {
+      var p = S.poster, d = today(), state = !p.enabled ? '<span class="pill off">' + L("Off") + "</span>" : (d < p.from || d > p.to) ? '<span class="pill warn">' + L("On, but today is outside the dates") + "</span>" : '<span class="pill">' + L("Showing today") + "</span>";
+      return '<div class="card"><h2>' + L("When it shows") + " " + state + '</h2><p class="sub">' + L("Home page only, between the two dates.") + "</p>" +
+        '<div class="row">' + sw(L("Show the poster"), "poster.enabled") + "</div>" +
+        '<div class="row">' + field(L("From"), "poster.from", { type: "date" }) + field(L("To"), "poster.to", { type: "date" }) + "</div>" +
+        '<div class="row">' + sw(L("Show it only once a day to each visitor"), "poster.oncePerDay") + "</div></div>" +
+        '<div class="card"><h2>' + L("Finished poster") + '</h2><p class="sub">' + L("Upload a poster the designer made. It fills the whole pop-up and replaces the photo and words below.") + "</p>" +
+        photo("poster.image", { shape: "tall", max: 1400, hint: L("Upright posters work best.") }) + "</div>" +
+        '<div class="card"><h2>' + L("Or: photo and words") + '</h2><p class="sub">' + L("Used when there is no finished poster. Leave the words empty to show the standard text.") + "</p>" +
+        photo("poster.photo", { shape: "wide", max: 1400 }) +
+        '<div class="row">' + field(L("Heading"), "poster.title", { ph: L("Songkran on the water") }) + "</div>" +
+        '<div class="row"><label class="f"><span>' + L("Text") + '</span><textarea rows="2" id="f-poster-text" data-p="poster.text" placeholder="' + esc(L("13–15 April. Water blessing, parade boats and music all day.")) + '">' + esc(p.text || "") + "</textarea></label></div>" +
+        '<p class="sub" style="margin:8px 0 0">' + L("Your own words show the same in every language.") + "</p></div>" +
+        '<div class="card"><h2>' + L("Button") + '</h2><p class="sub">' + L("Where the button under the poster takes the visitor.") + '</p><label class="f"><span>' + L("Opens") + '</span><select id="f-poster-link" data-p="poster.link">' +
+        [["shows.html", "Shows"], ["activities.html", "Activities"], ["tickets.html", "Tickets"], ["shop.html", "Shop"], ["book.html", "Book tickets"]].map(function (o) { return '<option value="' + o[0] + '"' + (p.link === o[0] ? " selected" : "") + ">" + L(o[1]) + "</option>"; }).join("") +
+        "</select></label></div>" + sampleSwitch("poster.isSample");
+    } },
+    { id: "tickets", name: "Tickets and add-ons", page: "tickets.html", lead: "Prices on the Tickets and Book pages.", draw: function () {
+      return '<div class="card"><h2>' + L("Entry tickets") + '</h2><p class="sub">' + L("Price for one person.") + '</p><div class="row">' +
+        S.tickets.map(function (x, i) { return money(nameOf(x.id), "tickets." + i + ".price"); }).join("") + "</div></div>" +
+        '<div class="card"><h2>' + L("Add-ons") + '</h2><p class="sub">' + L("Charged for each person, on top of the entry ticket.") + "</p>" +
+        S.addons.map(function (x, i) { return '<div class="item">' + photo("addons." + i + ".photo") + '<div><h3 style="font-size:16px;margin-bottom:8px">' + esc(nameOf(x.id)) + '</h3><div class="row">' + money(L("Adult"), "addons." + i + ".price") + money(L("Child"), "addons." + i + ".child") + "</div></div></div>"; }).join("") +
+        "</div>" + sampleSwitch("pricesAreSample");
+    } },
+    { id: "shows", name: "Show times", page: "shows.html", lead: "Rounds for each show. The website highlights the next round by itself.", draw: function () {
+      return S.shows.map(function (x, i) {
+        return '<div class="card"><h2>' + esc(siteText("show_" + x.id, x.id)) + '</h2><p class="sub">' + x.times.length + " " + L("rounds a day") + "</p>" +
+          '<div class="chips">' + x.times.map(function (tm, j) { return '<span class="chip">' + esc(tm) + '<button type="button" data-deltime="' + i + "," + j + '" aria-label="' + L("Remove") + " " + esc(tm) + '">×</button></span>'; }).join("") +
+          '<span class="addtime"><input type="time" id="nt-' + i + '" aria-label="' + L("New round time") + '"><button type="button" class="btn" data-addtime="' + i + '">' + L("Add round") + "</button></span></div>" +
+          '<div style="margin-top:16px">' + photo("shows." + i + ".photo", { shape: "wide" }) + "</div></div>";
+      }).join("");
+    } },
+    { id: "acts", name: "Activities", page: "activities.html", lead: "Photos and prices on the Activities page.", draw: function () {
+      return '<div class="card">' + S.activities.map(function (x, i) {
+        return '<div class="item">' + photo("activities." + i + ".photo", { shape: "wide" }) + '<div><h3 style="font-size:16px;margin-bottom:8px">' + esc(siteText("act_" + x.id, x.id)) + '</h3><div class="row">' + money(L("Price"), "activities." + i + ".price", true) + "</div></div></div>";
+      }).join("") + '<p class="sub" style="margin:8px 0 0">' + L("An empty price shows “Price to be confirmed”. An activity without a photo shows as a plain row.") + "</p></div>";
+    } },
+    { id: "contact", name: "Hours and contact", page: "contact.html", lead: "Opening hours and how visitors reach the market.", draw: function () {
+      return '<div class="card"><h2>' + L("Opening hours") + '</h2><p class="sub">' + L("Every day.") + '</p><div class="row">' + field(L("Opens "), "hours.open", { type: "time" }) + field(L("Closes"), "hours.close", { type: "time" }) + field(L("Ticket desk closes"), "hours.lastTicket", { type: "time" }) + "</div></div>" +
+        '<div class="card"><h2>' + L("Contact") + '</h2><p class="sub">' + L("Booking and shop requests go to the email address. Leave LINE or WhatsApp empty to hide that channel.") + '</p><div class="row">' + field(L("Phone"), "contact.phone") + field(L("Email"), "contact.email", { type: "email" }) + "</div>" +
+        '<div class="row">' + field(L("LINE ID"), "contact.line", { ph: "@name" }) + field(L("WhatsApp number (digits only)"), "contact.whatsapp", { ph: "66884447777" }) + "</div></div>";
+    } },
+    { id: "team", name: "Team", page: "index.html", lead: "Who can sign in to this dashboard. Only the owner can invite or remove people.", draw: drawT },
+    { id: "history", name: "Change history", page: "index.html", wide: true, lead: "The last 100 changes made in this dashboard: who changed which section, and when.", draw: drawH }
+  ];
+
+  /* ---------- shop orders and change history ---------- */
+  var O = [], H = [], OSTATUS = { "new": "New", confirmed: "Confirmed", done: "Handed over", cancelled: "Cancelled" };
+  var HKEY = { hours: "Hours and contact", contact: "Hours and contact", pricesAreSample: "Tickets and add-ons", tickets: "Tickets and add-ons", addons: "Tickets and add-ons",
+    scheduleIsSample: "Show times", shows: "Show times", activities: "Activities", shopIsSample: "Shop items", products: "Shop items", poster: "Pop-up poster" };
+  function isOwner() { return !!ME && ME.role === "owner"; }
+  function delCell(kind, id, name) { return isOwner() ? '<td><button type="button" class="btn bad sq" data-' + kind + '="' + esc(id) + '" data-name="' + esc(name) + '" title="' + L("Delete") + '" aria-label="' + L("Delete") + '">×</button></td>' : ""; }
+  function when(iso) { return new Date(iso).toLocaleString(loc(), { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function loadO() { return DB.get("orders?select=*&order=created_at.desc").then(function (r) { O = r; }, function (e) { if (e.status === 401) throw e; O = []; }); }
+  function loadH() { return DB.get("change_log?select=at,by_email,key,action&order=at.desc&limit=100").then(function (r) { H = r; }); }
+  function drawO() {
+    if (!O.length) return '<div class="card"><p class="sub" style="margin:0">' + L("No shop orders yet. Orders sent from the Shop page appear here.") + "</p></div>";
+    return '<div class="card"><p class="bcount">' + count(O.length, "order", "orders") + '</p><div class="scroll"><table class="bk"><thead><tr><th>' + L("Sent") + "</th><th>" + L("Customer") + "</th><th>" + L("Items") +
+      '</th><th class="r">' + L("Total") + "</th><th>" + L("Status") + "</th>" + (isOwner() ? "<th></th>" : "") + "</tr></thead><tbody>" + O.map(function (o) {
+        var cls = o.status === "done" ? "arrived" : o.status;
+        return '<tr class="st-' + esc(cls) + '"><td><b>' + when(o.created_at) + "</b><small>" + esc(o.ref) + "</small></td><td><b>" + esc(o.name) + "</b><small>" + esc(o.email) + "</small></td><td>" +
+          (o.items || []).map(function (i) { return esc(i.qty + " × " + i.name); }).join("<br>") + '</td><td class="r">' + thb(o.total) + "<small>" + L(VIA[o.via] || "") + "</small></td>" +
+          '<td><select class="stsel st-' + esc(cls) + '" data-ostatus="' + esc(o.ref) + '" aria-label="' + L("Status of order") + " " + esc(o.name) + '">' +
+          Object.keys(OSTATUS).map(function (k) { return '<option value="' + k + '"' + (o.status === k ? " selected" : "") + ">" + L(OSTATUS[k]) + "</option>"; }).join("") + "</select></td>" + delCell("odel", o.ref, o.name) + "</tr>";
+      }).join("") + "</tbody></table></div></div>";
+  }
+  function drawH() {
+    if (!H.length) return '<div class="card"><p class="sub" style="margin:0">' + L("No changes yet.") + "</p></div>";
+    return '<div class="card"><div class="scroll"><table class="bk"><thead><tr><th>' + L("When") + "</th><th>" + L("Who") + "</th><th>" + L("Section") + "</th><th>" + L("What") + "</th></tr></thead><tbody>" + H.map(function (h) {
+      return "<tr><td><b>" + when(h.at) + "</b></td><td>" + esc(h.by_email || "–") + "</td><td>" + esc(L(HKEY[h.key] || h.key)) + "</td><td>" + L(h.action === "delete" ? "Put back to the original" : "Changed") + "</td></tr>";
+    }).join("") + "</tbody></table></div></div>";
+  }
+  function failed(err) {
+    if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+    mark("Not saved", true); alert(L("The change could not be saved. Check the internet connection and try again."));
+  }
+
+  /* ---------- team: the owner invites admins by email (like a LINE OA account) ---------- */
+  var T = { staff: [], invites: [], msg: "" };
+  function loadT() {
+    return Promise.all([DB.get("staff?select=user_id,email,role,created_at&order=created_at.asc"),
+      ME.role === "owner" ? DB.get("invites?select=email,role,created_at&order=created_at.asc") : []]).then(function (r) { T.staff = r[0]; T.invites = r[1]; });
+  }
+  function roleName(r) { return L(r === "owner" ? "Owner" : "Admin"); }
+  function drawT() {
+    var owner = ME.role === "owner";
+    var out = '<div class="card"><h2>' + L("People with access") + "</h2>" + T.staff.map(function (p) {
+      return '<div class="trow"><div><b>' + esc(p.email) + "</b>" + (p.user_id === ME.id ? ' <span class="ex">' + L("you") + "</span>" : "") + "<small>" + roleName(p.role) + "</small></div>" +
+        (owner && p.user_id !== ME.id ? '<button type="button" class="btn bad" data-trm="' + esc(p.user_id) + '" data-email="' + esc(p.email) + '">' + L("Remove") + "</button>" : "") + "</div>";
+    }).join("") + "</div>";
+    if (!owner) return out;
+    out += '<div class="card"><h2>' + L("Invite someone") + '</h2><p class="sub">' + L("Type their email and press Invite. Then ask them to open this dashboard, press “First time here? Create your password”, and use the same email.") + "</p>" +
+      '<div class="tform"><label class="f"><span>' + L("Email") + '</span><input type="email" id="t-email" autocomplete="off"></label>' +
+      '<label class="f"><span>' + L("Role") + '</span><select id="t-role"><option value="admin">' + L("Admin: can edit the website and see bookings") + '</option><option value="owner">' + L("Owner: can also invite and remove people") + "</option></select></label>" +
+      '<button type="button" class="btn dark" data-tinvite>' + L("Invite") + '</button></div><p class="tmsg" role="alert">' + esc(T.msg) + "</p></div>";
+    if (T.invites.length) out += '<div class="card"><h2>' + L("Waiting to join") + "</h2>" + T.invites.map(function (i) {
+      return '<div class="trow"><div><b>' + esc(i.email) + "</b><small>" + roleName(i.role) + '</small></div><button type="button" class="btn bad" data-tcancel="' + esc(i.email) + '">' + L("Cancel invitation") + "</button></div>";
+    }).join("") + "</div>";
+    return out;
+  }
+  function teamDo(job) {
+    T.msg = "";
+    job.then(loadT).then(draw, function (err) {
+      if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+      T.msg = err.status === 409 ? L("That person is already invited or already on the team.") : L("Something went wrong. Please try again."); draw();
+    });
+  }
+
+  /* ---------- sign-in ---------- */
+  var GMODE = "in";
+  function langButtons() {
+    return '<button type="button" data-lang="th"' + (LANG === "th" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>ไทย</button><button type="button" data-lang="en"' + (LANG === "en" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">English</button>";
+  }
+  function gate(mode, msg, good) {
+    var email = ($("#g-email") || {}).value || "";
+    GMODE = mode || "in"; var up = GMODE === "up", nw = GMODE === "new";
+    ME = null; document.body.classList.add("locked"); document.documentElement.lang = LANG;
+    $("#gate").innerHTML = '<form class="gbox" id="gform" novalidate><div class="gmark" aria-hidden="true"></div>' +
+      "<h1>" + L(nw ? "Choose a new password" : up ? "Create your password" : "Staff sign-in") + "</h1>" +
+      "<p>" + L(nw ? "The password needs at least 10 characters." : up ? "Use the email the owner invited. Choose a password of at least 10 characters." : "For the market's team only.") + "</p>" +
+      (nw ? "" : '<label for="g-email">' + L("Email") + '</label><input type="email" id="g-email" autocomplete="username" value="' + esc(email) + '">') +
+      '<label for="g-pass">' + L(nw ? "New password" : "Password") + '</label><input type="password" id="g-pass" autocomplete="' + (up || nw ? "new-password" : "current-password") + '">' +
+      '<p class="gmsg' + (good ? " good" : "") + '" id="g-msg" role="alert">' + esc(msg || "") + "</p>" +
+      '<button class="btn dark" id="g-go">' + L(nw ? "Save new password" : up ? "Create password" : "Sign in") + "</button>" +
+      (nw ? "" : '<button type="button" class="glink" data-gmode="' + (up ? "in" : "up") + '">' + L(up ? "I already have a password" : "First time here? Create your password") + "</button>" +
+        (up ? "" : '<button type="button" class="glink" data-gforgot>' + L("Forgot your password?") + "</button>")) +
+      '<div class="langsw glang" role="group" aria-label="Language / ภาษา">' + langButtons() + "</div></form>";
+  }
+  function gmsg(text, good) { var m = $("#g-msg"); if (m) { m.textContent = text; m.classList.toggle("good", !!good); } }
+  function why(e) {
+    var c = e.code || "", m = e.message || "";
+    if (c === "invalid_credentials" || /invalid login/i.test(m)) return L("Wrong email or password.");
+    if (c === "email_not_confirmed" || /not confirmed/i.test(m)) return L("Please open the email we sent you and press the link first.");
+    if (/not been invited/i.test(m)) return L("This email has not been invited. Ask the owner to invite you.");
+    if (c === "weak_password") return L("The password needs at least 10 characters.");
+    if (e.status === 429) return L("Too many tries. Please wait a few minutes and try again.");
+    if (!e.status) return L("Could not reach the server. Check the internet connection.");
+    return L("Something went wrong. Please try again.");
+  }
+  function enter() {                              // signed in: check the staff list, then load everything fresh from the database
+    return DB.rpc("claim_invite").then(function (role) {
+      var s = DB.session();
+      if (!role || !s || !s.user) { DB.signOut(); return gate("in", L("This account is not on the staff list. Ask the owner to invite you.")); }
+      ME = { id: s.user.id, email: s.user.email, role: role };
+      return Promise.all([window.PFM_LIVE.fresh(), loadB(), loadT(), loadO()]).then(function () {
+        initS(); $("#gate").innerHTML = ""; document.body.classList.remove("locked");
+        chrome(); go((location.hash || "").slice(1) || "bookings");
+      });
+    }).catch(function (err) {
+      if (err.status === 401) { DB.signOut(); return gate("in"); }
+      gate("in", why(err));
+    });
+  }
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "gform") return;
+    e.preventDefault();
+    var mode = GMODE, email = (($("#g-email") || {}).value || "").trim().toLowerCase(), pass = $("#g-pass").value;
+    if (mode !== "new" && !/^\S+@\S+\.\S+$/.test(email)) return gmsg(L("That does not look like an email address."));
+    if (mode !== "in" && pass.length < 10) return gmsg(L("The password needs at least 10 characters."));
+    if (!pass) return gmsg(L("Wrong email or password."));
+    gmsg(L("Please wait…"), true);
+    var back = location.origin + location.pathname;
+    (mode === "in" ? DB.signIn(email, pass) : mode === "up" ? DB.signUp(email, pass, back) : DB.setPassword(pass)).then(function () {
+      if (mode === "up" && !DB.session()) return gate("in", L("We sent a link to {email}. Open the email, press the link, then sign in here.", { email: email }), true);
+      return enter();
+    }, function (err) { gmsg(why(err)); });
+  });
+
+  /* ---------- drawing ---------- */
+  var cur = SECTIONS[0];
+  function nav() {
+    $("#nav").innerHTML = SECTIONS.map(function (s) { return '<button type="button" data-go="' + s.id + '"' + (s === cur ? ' class="on" aria-current="page"' : "") + ">" + L(s.name) + "</button>"; }).join("");
+  }
+  function frameUrl(page) { return page; }
+  function chrome() {                                           // the fixed words around the screens
+    document.documentElement.lang = LANG;
+    $("#who").textContent = L("Staff dashboard"); $("#signout").textContent = L("Sign out"); $("#me").innerHTML = ME ? "<b>" + esc(ME.email) + "</b>" + roleName(ME.role) : ""; $("#openSite").textContent = L("Open the website"); $("#reset").textContent = L("Undo all changes");
+    $("#demoNote").textContent = L("Changes save by themselves and show on the website for every visitor.");
+    $("#saved").textContent = L("Saved ✓"); $("#pvLabel").textContent = L("Preview on a phone"); $("#full").textContent = L("Open full page");
+    $("#nav").setAttribute("aria-label", L("Sections"));
+    var b = $("#langsw"); b.innerHTML = '<button type="button" data-lang="th"' + (LANG === "th" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>ไทย</button><button type="button" data-lang="en"' + (LANG === "en" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">English</button>";
+  }
+  function draw() { $("#body").innerHTML = cur.draw(); }
+  function go(id, keepFrame) {
+    cur = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
+    nav(); $("#title").textContent = L(cur.name); $("#lead").textContent = L(cur.lead); $("#body").className = "col" + (cur.wide ? " wide" : ""); draw();
+    $("#full").href = cur.page;
+    if (!keepFrame) $("#frame").src = frameUrl(cur.page);
+    try { history.replaceState(null, "", "#" + cur.id); } catch (e) {}
+    $(".main").scrollTop = 0;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var a;
+    if (b.dataset.lang) {
+      if (b.dataset.lang === LANG) return;
+      LANG = b.dataset.lang; try { localStorage.setItem("pfm_admin_lang", LANG); } catch (err) {}
+      if (!ME) return gate(GMODE);
+      chrome(); return go(cur.id);
+    }
+    if (b.dataset.gmode) return gate(b.dataset.gmode);
+    if ("gforgot" in b.dataset) {
+      var em = (($("#g-email") || {}).value || "").trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(em)) return gmsg(L("Type your email above first."));
+      gmsg(L("Please wait…"), true);
+      return void DB.recover(em, location.origin + location.pathname).then(function () { gmsg(L("If that email is on the staff list, a link to set a new password is on its way."), true); }, function (err) { gmsg(why(err)); });
+    }
+    if (!ME) return;
+    if (b.id === "signout") return void DB.signOut().then(function () { gate("in"); });
+    if ("tinvite" in b.dataset) {
+      var te = ($("#t-email").value || "").trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(te)) { T.msg = L("That does not look like an email address."); return draw(); }
+      if (T.staff.some(function (p) { return p.email === te; })) { T.msg = L("That person is already invited or already on the team."); return draw(); }
+      return teamDo(DB.insert("invites", { email: te, role: $("#t-role").value === "owner" ? "owner" : "admin", invited_by: ME.id }));
+    }
+    if (b.dataset.tcancel) return teamDo(DB.remove("invites?email=eq." + encodeURIComponent(b.dataset.tcancel)));
+    if (b.dataset.trm) {
+      if (!confirm(L("Remove {email} from the team? They will no longer be able to use this dashboard.", { email: b.dataset.email }))) return;
+      return teamDo(DB.remove("staff?user_id=eq." + encodeURIComponent(b.dataset.trm)));
+    }
+    if (b.dataset.bdel) {
+      if (!confirm(L("Delete the booking of {name}? This cannot be undone.", { name: b.dataset.name }))) return;
+      return void DB.remove("bookings?ref=eq." + encodeURIComponent(b.dataset.bdel)).then(loadB).then(refreshB, failed);
+    }
+    if (b.dataset.odel) {
+      if (!confirm(L("Delete the order of {name}? This cannot be undone.", { name: b.dataset.name }))) return;
+      return void DB.remove("orders?ref=eq." + encodeURIComponent(b.dataset.odel)).then(loadO).then(draw, failed);
+    }
+    if (b.dataset.go === "orders") loadO().then(function () { if (cur.id === "orders") draw(); }, function () {});
+    if (b.dataset.go === "history") loadH().then(function () { if (cur.id === "history") draw(); }, function () {});
+    if (b.dataset.go) { if (b.dataset.go === "bookings") loadB().then(function () { if (cur.id === "bookings") refreshB(); }, function () {}); return go(b.dataset.go); }
+    if (b.dataset.bx === "excel") return excelB();
+    if (b.dataset.bx === "pdf") return printSheet(sheetList(), "");
+    if (b.dataset.bx === "day") return printSheet(sheetDay(($("#b-day") || {}).value || today()), "day");
+    if (b.dataset.bx === "clear") {
+      if (!confirm(L("Remove all the example bookings? Bookings sent from the Book page stay."))) return;
+      B = B.filter(function (x) { return !x.sample; }); saveB(); return draw();
+    }
+    if (b.id === "reset") {
+      if (!confirm(L("Undo every change made in this dashboard and go back to the original values?"))) return;
+      return void DB.remove("site_content?key=not.is.null").then(function () { location.reload(); }, function () { alert(L("The change could not be saved. Check the internet connection and try again.")); });
+    }
+    if (b.dataset.rm) { set(b.dataset.rm, ""); save(); return draw(); }
+    if ("addprod" in b.dataset) {
+      S.products.unshift({ id: "p" + Date.now().toString(36), price: 100, photo: "", inStock: true, name: { en: "New item", th: "สินค้าใหม่", zh: "", ar: "" } });
+      save(); draw(); var first = $("#f-products-0-name-" + (LANG === "th" ? "th" : "en")); if (first) { first.focus(); first.select(); } return;
+    }
+    if (b.dataset.delprod) {
+      a = +b.dataset.delprod;
+      var nm = S.products[a].name || {};
+      if (!confirm(L("Delete “{x}” from the shop?", { x: (LANG === "th" && nm.th) || nm.en || L("this item") }))) return;
+      S.products.splice(a, 1); save(); return draw();
+    }
+    if (b.dataset.move) {
+      a = b.dataset.move.split(","); var i = +a[0], j = i + (+a[1]);
+      if (j < 0 || j >= S.products.length) return;
+      var x = S.products[i]; S.products[i] = S.products[j]; S.products[j] = x; save(); return draw();
+    }
+    if (b.dataset.deltime) { a = b.dataset.deltime.split(","); S.shows[+a[0]].times.splice(+a[1], 1); save(); return draw(); }
+    if (b.dataset.addtime) {
+      var inp = $("#nt-" + b.dataset.addtime), v = inp.value;
+      if (!v) { inp.focus(); return; }
+      var ts = S.shows[+b.dataset.addtime].times;
+      if (ts.indexOf(v) < 0) { ts.push(v); ts.sort(); save(); }
+      return draw();
+    }
+  });
+
+  function onEdit(e) {
+    var el = e.target, path = el.dataset && el.dataset.p; if (!path) return;
+    var k = el.dataset.k, v;
+    if (k === "bool") v = el.checked;
+    else if (k === "notbool") v = !el.checked;
+    else if (k === "num") { if (el.value === "" || isNaN(+el.value) || +el.value < 0) return; v = +el.value; }
+    else if (k === "numnull") { v = el.value === "" || isNaN(+el.value) || +el.value < 0 ? null : +el.value; }
+    else v = el.value;
+    if ((el.type === "date" || el.type === "time") && !v) return;      // never save an empty date or time
+    if (path === "contact.email" && !/^\S+@\S+\.\S+$/.test(v)) return;   // booking requests go to this address: never save a broken one
+    set(path, v); save();
+    if (e.type === "change" && /^poster\.(enabled|from|to)$/.test(path)) draw();   // refresh the "Showing today" label
+  }
+  document.addEventListener("input", onEdit);
+  document.addEventListener("input", function (e) { var el = e.target; if (el.dataset && el.dataset.bf === "q") { F.q = el.value; var l = $("#b-list"); if (l) l.innerHTML = listB(); } });
+  document.addEventListener("change", function (e) {
+    var el = e.target; if (!el.dataset) return;
+    if (el.dataset.bf && el.dataset.bf !== "q") { F[el.dataset.bf] = el.value; var l = $("#b-list"); if (l) l.innerHTML = listB(); }
+    if (el.dataset.ostatus) {
+      var od = O.filter(function (x) { return x.ref === el.dataset.ostatus; })[0];
+      if (od) {
+        var owas = od.status; od.status = el.value; draw(); mark("Saving…");
+        DB.update("orders?ref=eq." + encodeURIComponent(od.ref), { status: od.status }).then(function () { $("#saved").textContent = L("Saved ✓"); flash(); }, function (err) { od.status = owas; draw(); failed(err); });
+      }
+    }
+    if (el.dataset.bstatus) {
+      var bk = B.filter(function (x) { return x.id === el.dataset.bstatus; })[0];
+      if (bk) {
+        var was = bk.status; bk.status = el.value; refreshB(); mark("Saving…");
+        DB.update("bookings?ref=eq." + encodeURIComponent(bk.id), { status: bk.status }).then(function () { $("#saved").textContent = L("Saved ✓"); flash(); }, function (err) {
+          bk.status = was; refreshB();
+          if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+          mark("Not saved", true); alert(L("The status could not be saved. Check the internet connection and try again."));
+        });
+      }
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.dataset && el.dataset.up) return upload(el);
+    if (el.type === "checkbox" || el.tagName === "SELECT" || el.type === "date") onEdit(e);
+  });
+
+  /* photos are made smaller in the browser, then stored in the database's photo storage; the item keeps the photo's address */
+  function upload(el) {
+    var file = el.files && el.files[0]; if (!file) return;
+    var path = el.dataset.up, max = +el.dataset.max || 1000, url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+      var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      mark("Saving…");
+      c.toBlob(function (blob) {
+        var name = path.split(".")[0].replace(/[^a-z]/gi, "") + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + ".jpg";
+        DB.upload(name, blob).then(function (address) { set(path, address); save(); draw(); }, function (err) {
+          if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+          mark("Not saved", true); alert(L("The photo could not be uploaded. Check the internet connection and try again."));
+        });
+      }, "image/jpeg", 0.82);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert(L("That file could not be opened as a photo. Please choose a JPG or PNG picture.")); };
+    img.src = url;
+  }
+
+  /* ---------- start: a link from an email, a kept sign-in, or the sign-in screen ---------- */
+  DB.fromLink().then(function (type) {
+    if (type === "recovery") return gate("new");
+    if (DB.session()) return enter();
+    gate("in");
+  }, function () { gate("in"); });
+})();
+</script>
+</body>
+</html>
