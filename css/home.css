@@ -186,3 +186,6 @@ html[lang=th] .hero-quiet .hero-text h1,html[lang=zh-Hans] .hero-quiet .hero-tex
   .cr-s span{display:none}
 }
 @media (prefers-reduced-motion:reduce){.v-js .cr{opacity:1;translate:none}}
+
+/* 2026-12-29: no vertical line on the rail (owner: too similar to Muang Boran). The number and the sideways label stay where they were. */
+.rail i{background:transparent}
