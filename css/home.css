@@ -187,5 +187,16 @@ html[lang=th] .hero-quiet .hero-text h1,html[lang=zh-Hans] .hero-quiet .hero-tex
 }
 @media (prefers-reduced-motion:reduce){.v-js .cr{opacity:1;translate:none}}
 
-/* 2026-12-29: no vertical line on the rail (owner: too similar to Muang Boran). The number and the sideways label stay where they were. */
-.rail i{background:transparent}
+/* 2026-12-29: no rail at all on the home page: first the vertical line, then the part numbers and sideways labels were removed
+   (owner: too similar to Muang Boran). The rail markup stays in the page, hidden. */
+.rail{display:none}
+
+/* 2026-12-29: balance after the rail went. Every part now starts on the same left edge as the 1050px column:
+   the story text loses the 45px it kept clear of the rail, and the visit text moves from its own offset to that edge. */
+@media (min-width:981px){
+  .s-story .wrap{padding-inline-start:0}
+  .s-visit .con,[dir=rtl] .s-visit .con{margin:115px 0 70px;margin-inline-start:max(140px,calc(50vw - 525px));margin-inline-end:40px;width:auto;max-width:400px}
+}
+@media (max-width:980px){
+  .s-visit .con,[dir=rtl] .s-visit .con{padding-top:50px}
+}
