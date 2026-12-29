@@ -123,10 +123,10 @@ window.PFM = {
   poster: {
     enabled: true,
     oncePerDay: false,              // false = shows every time the home page opens; true = after closing it stays away until the next day
-    isSample: true,                 // SAMPLE: this poster is a placeholder
-    from: "2026-12-01",
-    to: "2027-01-31",
-    image: "",                      // a finished poster picture; replaces everything below
+    isSample: false,                // the market's own poster (alms-giving by boat, 31 Dec 2026), sent by the owner on 2026-12-29
+    from: "2026-12-29",
+    to: "2026-12-31",
+    image: "images/poster-alms-2026-12-31.jpg",   // a finished poster picture; replaces everything below
     photo: "images/pfm/floating-stage.jpg",   // background photo behind the poster words (used when "image" is empty)
     link: "shows.html"
   }
