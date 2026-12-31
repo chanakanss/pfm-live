@@ -70,6 +70,15 @@ body.locked .gate{display:flex;min-height:100%;align-items:center;justify-conten
 .me{padding:0 26px;margin-bottom:10px;font-size:12.5px;line-height:18px;color:rgba(255,255,255,.6);word-break:break-all}
 .me b{display:block;color:#fff;font-weight:400;font-size:13.5px}
 .saved.bad{color:var(--bad);opacity:1}
+/* Save button and the "saved" notice (2026-12-31): nothing goes to the website until Save changes is pressed */
+.saved.wait{color:var(--gold);opacity:1}
+#saveBtn{height:40px;padding:0 18px;font-size:14.5px}
+#saveBtn:disabled{background:#fff;color:var(--grey);border-color:var(--hair);cursor:default}
+.toast{position:fixed;left:50%;bottom:30px;z-index:50;transform:translate(-50%,16px);max-width:calc(100% - 32px);padding:14px 22px;border-radius:10px;background:var(--ok);color:#fff;font-size:15.5px;line-height:23px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--bad)}
+@media (max-width:720px){.headr{flex-wrap:wrap;justify-content:flex-end}}
+@media print{.toast{display:none}}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--hair)}
 .trow:first-of-type{border-top:0}
 .trow small{display:block;color:var(--grey);font-size:13px}
@@ -77,6 +86,7 @@ body.locked .gate{display:flex;min-height:100%;align-items:center;justify-conten
 .tform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .tform label{flex:1 1 220px}
 .tmsg{min-height:20px;margin-top:8px;font-size:13.5px;color:var(--bad)}
+.tmsg.good{color:var(--ok)}
 .col{display:flex;flex-direction:column;gap:16px;max-width:720px}
 .card{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:18px 20px}
 .card h2{font-size:18px;line-height:26px;margin-bottom:2px}
@@ -204,6 +214,59 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
 .view .bar a{color:var(--ink)}
 .view iframe{flex:1;width:390px;border:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 0 0 8px #1d1d1d,0 14px 40px rgba(0,0,0,.25);min-height:0}
 
+/* 2026-12-30: tidier look (owner: the boxes looked unprofessional). A plain interface typeface for the working parts,
+   one height for every box and button, own arrow on the lists, softer lines. Page titles keep Niramit. */
+:root{--bg:#f6f6f4;--hair:#e3e2dd;--line:#d5d4ce;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue","Noto Sans Thai","Thonburi",Tahoma,sans-serif}
+body{font-family:var(--ui);font-size:14px;line-height:21px}
+.head h1,.gbox h1{font-family:"Niramit",var(--ui)}
+.head h1{font-size:28px;line-height:34px;letter-spacing:-.01em}
+.head p{font-size:13.5px;line-height:20px;margin-top:2px}
+.side nav button{font-size:14px;padding:9px 26px}
+.side .who{font-size:12px;letter-spacing:.02em}
+.note{font-size:13px;line-height:20px;border-color:#ecdfbd;background:#fdf8ea}
+.card{border-color:var(--hair);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{font-size:16px;line-height:24px;font-weight:600}
+.card .sub{font-size:13px;line-height:20px}
+.f{gap:6px}
+.f>span,.gbox label{font-size:12px;line-height:16px;font-weight:500;color:var(--grey)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{height:36px;padding:0 10px;border-color:var(--line);border-radius:8px;font-size:14px;transition:border-color .15s,box-shadow .15s}
+textarea{padding:8px 10px;line-height:21px}
+input:hover,select:hover,textarea:hover{border-color:#b9b8b1}
+select{-webkit-appearance:none;appearance:none;padding-inline-end:30px;cursor:pointer;background-color:#fff;background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235a5a5a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E")}
+.money::after{bottom:7px;font-size:11.5px}
+.btn{height:36px;padding:0 14px;border-color:var(--line);border-radius:8px;font-size:13.5px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:#f1f1ee;color:var(--ink);border-color:#b9b8b1}
+.btn.dark{border-color:var(--ink)}
+.btn.dark:hover{background:#000;color:#fff;border-color:#000}
+.btn.bad:hover{border-color:transparent}
+.btn.sq{width:32px;height:32px}
+.gbox .btn{height:44px;font-size:15px}
+.gbox input[type]{height:44px;font-size:16px}
+.langsw{border-color:var(--line)}
+.langsw button{font-size:13px;padding:4px 12px}
+
+.tiles{gap:14px}
+.tile{border-color:var(--hair);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tile span{font-size:12px;line-height:16px;font-weight:500}
+.tile b{font-size:28px;line-height:34px;font-weight:600;margin:6px 0 2px;letter-spacing:-.01em}
+.tile small{display:block;font-size:12px;line-height:17px}
+.tile.hot{border-color:#ecdfbd;background:#fdf8ea}
+.week div{font-size:12px}
+.week b{font-size:13px;font-weight:600}
+.btools{gap:12px}
+.btools .f{flex:0 1 170px}
+.bcount{font-size:13px;margin:16px 0 4px}
+table.bk th{font-size:12px;font-weight:500;padding:8px 12px 8px 0;border-bottom-color:var(--line)}
+table.bk td{padding:12px 12px 12px 0;font-size:14px;line-height:20px;vertical-align:middle}
+table.bk small{font-size:12.5px;margin-top:1px}
+table.bk b{font-weight:500}
+select.stsel{height:30px;width:124px;padding:0 28px 0 12px;border-radius:15px;font-size:13px;font-weight:500;border-color:transparent}
+select.stsel:hover{border-color:transparent;filter:brightness(.97)}
+.trow{padding:12px 0}
+.trow b{font-weight:500}
+.pill{font-size:11.5px;font-weight:500;padding:1px 8px}
+
 @media (max-width:1180px){
   .app{grid-template-columns:200px minmax(0,1fr)}
   .view{display:none}
@@ -243,7 +306,7 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
     <p class="note" id="demoNote"></p>
     <div class="head">
       <div><h1 id="title"></h1><p id="lead"></p></div>
-      <div class="headr"><span class="saved" id="saved" role="status">Saved ✓</span><div class="langsw" id="langsw" role="group" aria-label="Language / ภาษา"></div></div>
+      <div class="headr"><span class="saved" id="saved" role="status"></span><button type="button" class="btn dark" id="saveBtn" disabled>Save changes</button><div class="langsw" id="langsw" role="group" aria-label="Language / ภาษา"></div></div>
     </div>
     <div class="col" id="body"></div>
   </main>
@@ -254,9 +317,10 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   </aside>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="print" aria-hidden="true"></div>
 
-<script src="js/backend.js?v=1"></script>
+<script src="js/backend.js?v=3"></script>
 <script src="js/content.js?v=45"></script>
 <script src="js/xlsx-lite.js?v=1"></script>
 <script src="js/i18n.js?v=44"></script>
@@ -295,6 +359,11 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
     "Staff dashboard": "ระบบหลังบ้าน",
     "Changes save by themselves and show on the website for every visitor.": "การแก้ไขจะบันทึกเองโดยอัตโนมัติ และแสดงบนเว็บไซต์ให้ผู้เข้าชมทุกคนเห็น",
     "Saving…": "กำลังบันทึก…", "Not saved": "ยังไม่ได้บันทึก",
+    "Save changes": "บันทึกการแก้ไข", "Unsaved changes": "มีการแก้ไขที่ยังไม่ได้บันทึก",
+    "Press Save changes to put your changes on the website for every visitor.": "กด “บันทึกการแก้ไข” เพื่อให้การแก้ไขแสดงบนเว็บไซต์ให้ผู้เข้าชมทุกคนเห็น",
+    "Saved ✓ The website now shows this change.": "บันทึกแล้ว ✓ เว็บไซต์แสดงการแก้ไขนี้แล้ว",
+    "Saved, but the website could not be checked. Open the website to confirm.": "บันทึกแล้ว แต่ตรวจสอบเว็บไซต์ไม่ได้ กรุณาเปิดเว็บไซต์เพื่อยืนยัน",
+    "The website still shows the old value. Press Save changes again.": "เว็บไซต์ยังแสดงค่าเดิม กรุณากด “บันทึกการแก้ไข” อีกครั้ง",
     "The change could not be saved. Check the internet connection and try again.": "บันทึกการแก้ไขไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
     "Your sign-in has ended. Please sign in again.": "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง",
     "The photo could not be uploaded. Check the internet connection and try again.": "อัปโหลดรูปไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
@@ -323,6 +392,18 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
     "Waiting to join": "รอเข้าร่วม", "Cancel invitation": "ยกเลิกคำเชิญ",
     "Remove {email} from the team? They will no longer be able to use this dashboard.": "นำ {email} ออกจากทีมงาน? เขาจะใช้ระบบหลังบ้านนี้ไม่ได้อีก",
     "That person is already invited or already on the team.": "อีเมลนี้ได้รับเชิญแล้วหรืออยู่ในทีมงานแล้ว",
+    "That person is already on the team.": "อีเมลนี้อยู่ในทีมงานแล้ว", "Add a person": "เพิ่มทีมงาน", "Create account": "สร้างบัญชี",
+    "Password (at least 10 characters)": "รหัสผ่าน (อย่างน้อย 10 ตัวอักษร)", "Your password": "รหัสผ่านของคุณ", "Change the password you sign in with.": "เปลี่ยนรหัสผ่านที่ใช้เข้าสู่ระบบ", "Password changed.": "เปลี่ยนรหัสผ่านแล้ว",
+    "Type their email and a password for them, then press Create account. Tell them the email and password; they sign in straight away and can change the password here.": "พิมพ์อีเมลและตั้งรหัสผ่านให้เขา แล้วกดสร้างบัญชี จากนั้นบอกอีเมลและรหัสผ่านให้เขา เขาเข้าใช้ได้ทันที และเปลี่ยนรหัสผ่านเองได้ที่หน้านี้",
+    "Account created for {email}. Give them this email and password; they can change the password after signing in.": "สร้างบัญชีให้ {email} แล้ว บอกอีเมลและรหัสผ่านนี้ให้เขา เขาเปลี่ยนรหัสผ่านเองได้หลังเข้าสู่ระบบ",
+    "{email} already has an account. They are on the team now and sign in with their own password.": "{email} มีบัญชีอยู่แล้ว ตอนนี้อยู่ในทีมงานแล้ว และเข้าใช้ด้วยรหัสผ่านของตัวเอง",
+    "Not ready yet: “Confirm email” must be switched off in Supabase first.": "ยังไม่พร้อม: ต้องปิด “Confirm email” ใน Supabase ก่อน",
+    "We sent the sign-in link to {email} again.": "ส่งลิงก์เข้าสู่ระบบไปที่ {email} อีกครั้งแล้ว",
+    "Invitation sent to {email}. They open the email, press the link and choose a password.": "ส่งคำเชิญไปที่ {email} แล้ว ให้เขาเปิดอีเมล กดลิงก์ แล้วตั้งรหัสผ่าน",
+    "{email} is on the list, but the email was not sent: too many emails in a short time. Press Invite again in a few minutes.": "เพิ่ม {email} ในรายชื่อแล้ว แต่ยังไม่ได้ส่งอีเมล เพราะส่งอีเมลถี่เกินไป อีกสักครู่กดเชิญอีกครั้ง",
+    "{email} is on the list, but the email could not be sent. Ask them to open this dashboard and press “First time here? Create your password”.": "เพิ่ม {email} ในรายชื่อแล้ว แต่ส่งอีเมลไม่สำเร็จ ให้เขาเปิดหน้านี้แล้วกด “เข้าใช้ครั้งแรก? ตั้งรหัสผ่าน”",
+    "Type their email and press Invite. They get an email with a link: they press it and choose a password.": "พิมพ์อีเมลแล้วกดเชิญ เขาจะได้รับอีเมลพร้อมลิงก์ กดลิงก์แล้วตั้งรหัสผ่านได้เลย",
+    "Welcome. Choose your password": "ยินดีต้อนรับ ตั้งรหัสผ่านของคุณ",
     "The status could not be saved. Check the internet connection and try again.": "บันทึกสถานะไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
     "Staff dashboard · demo": "ระบบหลังบ้าน · ตัวอย่าง",
     "Open the website": "เปิดเว็บไซต์", "Undo all changes": "ยกเลิกการแก้ไขทั้งหมด", "Saved ✓": "บันทึกแล้ว ✓",
@@ -403,13 +484,30 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   function siteText(key, fallback) { return (TEXT[LANG] && TEXT[LANG][key]) || (TEXT.en && TEXT.en[key]) || fallback; }
 
   /* ---------- saving ---------- */
-  var savedT, frameT;
-  function flash() { var el = $("#saved"); el.classList.add("show"); clearTimeout(savedT); savedT = setTimeout(function () { el.classList.remove("show"); }, 1600); }
-  var saveT, busy = false;
-  function mark(text, bad) { var el = $("#saved"); clearTimeout(savedT); el.textContent = L(text); el.classList.toggle("bad", !!bad); el.classList.add("show"); }
-  function save() { clearTimeout(saveT); saveT = setTimeout(push, 500); return true; }     // a short pause, so typing sends once
+  /* Since 2026-12-31 nothing is sent while typing: edits wait until the person presses "Save changes".
+     After sending, the values are read back the way a visitor's browser reads them, and only then the green notice says saved. */
+  var savedT, frameT, busy = false;
+  function toast(text, bad) {
+    var el = $("#toast"); el.textContent = text; el.classList.toggle("bad", !!bad); el.classList.add("show");
+    clearTimeout(savedT); savedT = setTimeout(function () { el.classList.remove("show"); }, bad ? 7000 : 4000);
+  }
+  function pending() { return KEYS.some(function (k) { return JSON.stringify(S[k]) !== SENT[k]; }); }
+  function sync() {                                             // the Save button and the small words beside it
+    var p = pending(), el = $("#saved"), b = $("#saveBtn");
+    b.textContent = L(busy ? "Saving…" : "Save changes"); b.disabled = busy || !p;
+    el.classList.remove("bad"); el.textContent = p && !busy ? L("Unsaved changes") : ""; el.classList.toggle("wait", p && !busy); el.classList.toggle("show", p && !busy);
+  }
+  function flash() { sync(); toast(L("Saved ✓")); }
+  function mark(text, bad) { var el = $("#saved"); el.textContent = L(text); el.classList.remove("wait"); el.classList.toggle("bad", !!bad); el.classList.add("show"); }
+  function save() { sync(); return true; }                      // an edit was made: it now waits for the Save button
+  function same(a, b) {                                         // equal values, whatever order the database returns the names in
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(function (k) { return same(a[k], b[k]); });
+  }
   function push() {
-    if (busy) return save();
+    if (busy) return;
     var jobs = [], now = {};
     KEYS.forEach(function (k) {
       var j = JSON.stringify(S[k]); if (j === SENT[k]) return;
@@ -417,17 +515,28 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
       jobs.push(j === JSON.stringify(BASE[k]) ? DB.remove("site_content?key=eq." + k) : DB.upsert("site_content", { key: k, value: S[k] }));
     });
     if (!jobs.length) return;
-    busy = true; mark("Saving…");
+    busy = true; sync();
     Promise.all(jobs).then(function () {
-      busy = false; Object.keys(now).forEach(function (k) { SENT[k] = now[k]; });
-      $("#saved").textContent = L("Saved ✓"); $("#saved").classList.remove("bad"); flash();
+      Object.keys(now).forEach(function (k) { SENT[k] = now[k]; });
       clearTimeout(frameT); frameT = setTimeout(reloadFrame, 200);
+      return DB.read("site_content?select=key,value").then(function (rows) {      // what a visitor's browser receives
+        var live = {}; (rows || []).forEach(function (r) { live[r.key] = r.value; });
+        var ok = Object.keys(now).every(function (k) {
+          return now[k] === JSON.stringify(BASE[k]) ? !(k in live) : same(live[k], JSON.parse(now[k]));
+        });
+        if (!ok) Object.keys(now).forEach(function (k) { SENT[k] = ""; });         // let the person press Save again
+        busy = false; sync();
+        toast(L(ok ? "Saved ✓ The website now shows this change." : "The website still shows the old value. Press Save changes again."), !ok);
+      }, function () {
+        busy = false; sync(); toast(L("Saved, but the website could not be checked. Open the website to confirm."), true);
+      });
     }, function (err) {
-      busy = false;
+      busy = false; sync();
       if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
       mark("Not saved", true); alert(L("The change could not be saved. Check the internet connection and try again."));
     });
   }
+  window.addEventListener("beforeunload", function (e) { if (pending()) { e.preventDefault(); e.returnValue = ""; } });
   function reloadFrame() { var f = $("#frame"); try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
 
   /* ---------- small building blocks ---------- */
@@ -710,10 +819,19 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   }
 
   /* ---------- team: the owner invites admins by email (like a LINE OA account) ---------- */
-  var T = { staff: [], invites: [], msg: "" };
+  var T = { staff: [], invites: [], msg: "", good: false };
   function loadT() {
     return Promise.all([DB.get("staff?select=user_id,email,role,created_at&order=created_at.asc"),
-      ME.role === "owner" ? DB.get("invites?select=email,role,created_at&order=created_at.asc") : []]).then(function (r) { T.staff = r[0]; T.invites = r[1]; });
+      ME.role === "owner" ? DB.get("invites?select=email,role,created_at&order=created_at.asc") : []]).then(function (r) {
+      T.staff = r[0];
+      // an invitation for someone already on the team is a leftover (invited a second time after joining): never list it, and clear it away
+      var on = {}; T.staff.forEach(function (p) { on[(p.email || "").toLowerCase()] = 1; });
+      T.invites = r[1].filter(function (i) {
+        if (!on[(i.email || "").toLowerCase()]) return true;
+        DB.remove("invites?email=eq." + encodeURIComponent(i.email)).catch(function () {});
+        return false;
+      });
+    });
   }
   function roleName(r) { return L(r === "owner" ? "Owner" : "Admin"); }
   function drawT() {
@@ -722,18 +840,22 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
       return '<div class="trow"><div><b>' + esc(p.email) + "</b>" + (p.user_id === ME.id ? ' <span class="ex">' + L("you") + "</span>" : "") + "<small>" + roleName(p.role) + "</small></div>" +
         (owner && p.user_id !== ME.id ? '<button type="button" class="btn bad" data-trm="' + esc(p.user_id) + '" data-email="' + esc(p.email) + '">' + L("Remove") + "</button>" : "") + "</div>";
     }).join("") + "</div>";
+    out += '<div class="card"><h2>' + L("Your password") + '</h2><p class="sub">' + L("Change the password you sign in with.") + "</p>" +
+      '<div class="tform"><label class="f"><span>' + L("New password") + '</span><input type="password" id="my-pass" autocomplete="new-password"></label>' +
+      '<button type="button" class="btn" data-mypass>' + L("Save new password") + '</button></div><p class="tmsg' + (T.pgood ? " good" : "") + '" role="alert">' + esc(T.pmsg || "") + "</p></div>";
     if (!owner) return out;
-    out += '<div class="card"><h2>' + L("Invite someone") + '</h2><p class="sub">' + L("Type their email and press Invite. Then ask them to open this dashboard, press “First time here? Create your password”, and use the same email.") + "</p>" +
+    out += '<div class="card"><h2>' + L("Add a person") + '</h2><p class="sub">' + L("Type their email and a password for them, then press Create account. Tell them the email and password; they sign in straight away and can change the password here.") + "</p>" +
       '<div class="tform"><label class="f"><span>' + L("Email") + '</span><input type="email" id="t-email" autocomplete="off"></label>' +
+      '<label class="f"><span>' + L("Password (at least 10 characters)") + '</span><input type="text" id="t-pass" autocomplete="off" spellcheck="false"></label>' +
       '<label class="f"><span>' + L("Role") + '</span><select id="t-role"><option value="admin">' + L("Admin: can edit the website and see bookings") + '</option><option value="owner">' + L("Owner: can also invite and remove people") + "</option></select></label>" +
-      '<button type="button" class="btn dark" data-tinvite>' + L("Invite") + '</button></div><p class="tmsg" role="alert">' + esc(T.msg) + "</p></div>";
+      '<button type="button" class="btn dark" data-tinvite>' + L("Create account") + '</button></div><p class="tmsg' + (T.good ? " good" : "") + '" role="alert">' + esc(T.msg) + "</p></div>";
     if (T.invites.length) out += '<div class="card"><h2>' + L("Waiting to join") + "</h2>" + T.invites.map(function (i) {
       return '<div class="trow"><div><b>' + esc(i.email) + "</b><small>" + roleName(i.role) + '</small></div><button type="button" class="btn bad" data-tcancel="' + esc(i.email) + '">' + L("Cancel invitation") + "</button></div>";
     }).join("") + "</div>";
     return out;
   }
   function teamDo(job) {
-    T.msg = "";
+    T.msg = ""; T.good = false;
     job.then(loadT).then(draw, function (err) {
       if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
       T.msg = err.status === 409 ? L("That person is already invited or already on the team.") : L("Something went wrong. Please try again."); draw();
@@ -741,7 +863,7 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   }
 
   /* ---------- sign-in ---------- */
-  var GMODE = "in";
+  var GMODE = "in", WELCOME = false;
   function langButtons() {
     return '<button type="button" data-lang="th"' + (LANG === "th" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>ไทย</button><button type="button" data-lang="en"' + (LANG === "en" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">English</button>";
   }
@@ -750,7 +872,7 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
     GMODE = mode || "in"; var up = GMODE === "up", nw = GMODE === "new";
     ME = null; document.body.classList.add("locked"); document.documentElement.lang = LANG;
     $("#gate").innerHTML = '<form class="gbox" id="gform" novalidate><div class="gmark" aria-hidden="true"></div>' +
-      "<h1>" + L(nw ? "Choose a new password" : up ? "Create your password" : "Staff sign-in") + "</h1>" +
+      "<h1>" + L(nw ? (WELCOME ? "Welcome. Choose your password" : "Choose a new password") : up ? "Create your password" : "Staff sign-in") + "</h1>" +
       "<p>" + L(nw ? "The password needs at least 10 characters." : up ? "Use the email the owner invited. Choose a password of at least 10 characters." : "For the market's team only.") + "</p>" +
       (nw ? "" : '<label for="g-email">' + L("Email") + '</label><input type="email" id="g-email" autocomplete="username" value="' + esc(email) + '">') +
       '<label for="g-pass">' + L(nw ? "New password" : "Password") + '</label><input type="password" id="g-pass" autocomplete="' + (up || nw ? "new-password" : "current-password") + '">' +
@@ -795,6 +917,7 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
     gmsg(L("Please wait…"), true);
     var back = location.origin + location.pathname;
     (mode === "in" ? DB.signIn(email, pass) : mode === "up" ? DB.signUp(email, pass, back) : DB.setPassword(pass)).then(function () {
+      if (mode === "up") { try { localStorage.setItem("pfm_pw_signup", email); } catch (e) {} }
       if (mode === "up" && !DB.session()) return gate("in", L("We sent a link to {email}. Open the email, press the link, then sign in here.", { email: email }), true);
       return enter();
     }, function (err) { gmsg(why(err)); });
@@ -809,8 +932,8 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   function chrome() {                                           // the fixed words around the screens
     document.documentElement.lang = LANG;
     $("#who").textContent = L("Staff dashboard"); $("#signout").textContent = L("Sign out"); $("#me").innerHTML = ME ? "<b>" + esc(ME.email) + "</b>" + roleName(ME.role) : ""; $("#openSite").textContent = L("Open the website"); $("#reset").textContent = L("Undo all changes");
-    $("#demoNote").textContent = L("Changes save by themselves and show on the website for every visitor.");
-    $("#saved").textContent = L("Saved ✓"); $("#pvLabel").textContent = L("Preview on a phone"); $("#full").textContent = L("Open full page");
+    $("#demoNote").textContent = L("Press Save changes to put your changes on the website for every visitor.");
+    sync(); $("#pvLabel").textContent = L("Preview on a phone"); $("#full").textContent = L("Open full page");
     $("#nav").setAttribute("aria-label", L("Sections"));
     var b = $("#langsw"); b.innerHTML = '<button type="button" data-lang="th"' + (LANG === "th" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>ไทย</button><button type="button" data-lang="en"' + (LANG === "en" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">English</button>";
   }
@@ -842,12 +965,37 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
       return void DB.recover(em, location.origin + location.pathname).then(function () { gmsg(L("If that email is on the staff list, a link to set a new password is on its way."), true); }, function (err) { gmsg(why(err)); });
     }
     if (!ME) return;
+    if (b.id === "saveBtn") return void push();
     if (b.id === "signout") return void DB.signOut().then(function () { gate("in"); });
     if ("tinvite" in b.dataset) {
       var te = ($("#t-email").value || "").trim().toLowerCase();
       if (!/^\S+@\S+\.\S+$/.test(te)) { T.msg = L("That does not look like an email address."); return draw(); }
-      if (T.staff.some(function (p) { return p.email === te; })) { T.msg = L("That person is already invited or already on the team."); return draw(); }
-      return teamDo(DB.insert("invites", { email: te, role: $("#t-role").value === "owner" ? "owner" : "admin", invited_by: ME.id }));
+      var tp = $("#t-pass").value, role = $("#t-role").value === "owner" ? "owner" : "admin";
+      var say = function (m, good) { T.msg = m; T.good = !!good; draw(); };
+      if (T.staff.some(function (p) { return p.email === te; })) return say(L("That person is already on the team."));
+      if (tp.length < 10) return say(L("The password needs at least 10 characters."));
+      say(L("Please wait…"), true);
+      return DB.settings().then(function (st) {
+        if (!st || !st.mailer_autoconfirm) { var e = new Error("setup"); e.setup = true; throw e; }
+        return T.invites.some(function (p) { return p.email === te; }) ? null : DB.insert("invites", { email: te, role: role, invited_by: ME.id });
+      }).then(function () {
+        return DB.createUser(te, tp).then(function () { return [L("Account created for {email}. Give them this email and password; they can change the password after signing in.", { email: te }), true]; },
+          function (err) {
+            if (err.code === "user_already_exists" || /already registered/i.test(err.message || "")) return [L("{email} already has an account. They are on the team now and sign in with their own password.", { email: te }), true];
+            if (err.code === "weak_password") return [L("The password needs at least 10 characters."), false];
+            throw err;
+          });
+      }).then(function (m) { return loadT().then(function () { say(m[0], m[1]); }); },
+        function (err) {
+          if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
+          say(err.setup ? L("Not ready yet: “Confirm email” must be switched off in Supabase first.") : err.status === 429 ? L("Too many tries. Please wait a few minutes and try again.") : L("Something went wrong. Please try again."));
+        });
+    }
+    if ("mypass" in b.dataset) {
+      var np = $("#my-pass").value;
+      if (np.length < 10) { T.pmsg = L("The password needs at least 10 characters."); T.pgood = false; return draw(); }
+      return DB.setPassword(np).then(function () { T.pmsg = L("Password changed."); T.pgood = true; draw(); },
+        function (err) { T.pmsg = err.status === 401 ? L("Your sign-in has ended. Please sign in again.") : L("Something went wrong. Please try again."); T.pgood = false; draw(); });
     }
     if (b.dataset.tcancel) return teamDo(DB.remove("invites?email=eq." + encodeURIComponent(b.dataset.tcancel)));
     if (b.dataset.trm) {
@@ -924,14 +1072,14 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
       var od = O.filter(function (x) { return x.ref === el.dataset.ostatus; })[0];
       if (od) {
         var owas = od.status; od.status = el.value; draw(); mark("Saving…");
-        DB.update("orders?ref=eq." + encodeURIComponent(od.ref), { status: od.status }).then(function () { $("#saved").textContent = L("Saved ✓"); flash(); }, function (err) { od.status = owas; draw(); failed(err); });
+        DB.update("orders?ref=eq." + encodeURIComponent(od.ref), { status: od.status }).then(function () { flash(); }, function (err) { od.status = owas; draw(); failed(err); });
       }
     }
     if (el.dataset.bstatus) {
       var bk = B.filter(function (x) { return x.id === el.dataset.bstatus; })[0];
       if (bk) {
         var was = bk.status; bk.status = el.value; refreshB(); mark("Saving…");
-        DB.update("bookings?ref=eq." + encodeURIComponent(bk.id), { status: bk.status }).then(function () { $("#saved").textContent = L("Saved ✓"); flash(); }, function (err) {
+        DB.update("bookings?ref=eq." + encodeURIComponent(bk.id), { status: bk.status }).then(function () { flash(); }, function (err) {
           bk.status = was; refreshB();
           if (err.status === 401) return gate("in", L("Your sign-in has ended. Please sign in again."));
           mark("Not saved", true); alert(L("The status could not be saved. Check the internet connection and try again."));
@@ -970,6 +1118,10 @@ body.showprint,html:has(body.showprint){height:auto;background:#fff}
   /* ---------- start: a link from an email, a kept sign-in, or the sign-in screen ---------- */
   DB.fromLink().then(function (type) {
     if (type === "recovery") return gate("new");
+    var mine = ""; try { mine = localStorage.getItem("pfm_pw_signup") || ""; localStorage.removeItem("pfm_pw_signup"); } catch (e) {}
+    // any other emailed link (an invitation) signs the person in without a password: have them choose one first,
+    // unless this browser just created the account with a password and is only confirming the email
+    if (type && DB.session() && mine !== DB.session().user.email) { WELCOME = true; return gate("new"); }
     if (DB.session()) return enter();
     gate("in");
   }, function () { gate("in"); });

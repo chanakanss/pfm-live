@@ -72,6 +72,10 @@
       return call("POST", "/auth/v1/signup" + (back ? "?redirect_to=" + encodeURIComponent(back) : ""), { email: email, password: password }).then(keep);
     },
     recover: function (email, back) { return call("POST", "/auth/v1/recover" + (back ? "?redirect_to=" + encodeURIComponent(back) : ""), { email: email }); },
+    /* the owner opens an account for a team member (email + password). The new person's session is NOT kept: the owner stays signed in.
+       Works without any email only when "Confirm email" is off in Supabase; `settings` tells (mailer_autoconfirm). */
+    settings: function () { return call("GET", "/auth/v1/settings"); },
+    createUser: function (email, password) { return call("POST", "/auth/v1/signup", { email: email, password: password }); },
     setPassword: function (password) { return authed("PUT", "/auth/v1/user", { password: password }); },
     signOut: function () {
       var s = getS(); setS(null);
