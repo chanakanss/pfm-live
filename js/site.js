@@ -210,39 +210,110 @@
     }
     var cards = $("#shows");
     if (cards) {
-      cards.innerHTML = D.shows.map(function (s) {
-        var pic = s.photo ? '<img loading="lazy" src="' + s.photo + '" alt="">' : '<div class="ph">' + t("photo_needed") + "</div>";
-        return '<article class="show"><figure>' + pic + "</figure><h3>" + t("show_" + s.id) + "</h3><p>" + t("show_" + s.id + "_p") + "</p></article>";
+      var blocks = cards.getAttribute("data-style") === "blocks";
+      var html = D.shows.map(function (s, i) {
+        if (blocks && s.photo) {
+          return block(s, "show", i, '<p class="cost">' + t("th_rounds") + '</p><div class="times">' + s.times.map(function (tm) {
+              var m = toMin(tm), cls = m <= r.now ? "past" : (r.next && r.next.show === s.id && r.next.time === tm ? "next" : "");
+              return '<span class="' + cls + '" dir="ltr">' + tm + "</span>";
+            }).join("") + "</div><p>" + t("show_" + s.id + "_p") + '</p><div class="blk-go"><button type="button" class="btn gold" data-book>' + t("book") + "</button></div>");
+        }
+        var pic = s.photo ? pix(s) : '<div class="ph">' + t("photo_needed") + "</div>";
+        return '<article class="show"><figure>' + pic + "</figure><h3>" + t("show_" + s.id) + "</h3><p>" + t("show_" + s.id + "_p") + "</p>" +
+          (s.photo ? '<a class="btn" href="details.html#show-' + s.id + '">' + t("see_details") + "</a>" : "") + "</article>";
       }).join("");
+      if (blocks) cards.className = "blks";
+      if (cards._html !== html) { cards._html = html; cards.innerHTML = html; jump(); }   // drawn again only when something changed, so a picture the visitor chose stays
     }
   }
 
+  /* A detail block (2027-01-01, owner's example: polynesia.com "Islands"): a white text box beside one large photo,
+     and the other photos in a row under it. Pressing a small photo puts it in the large frame.
+     With fewer than three extra photos there is no row: the large frame is the strip with arrows instead.
+     They are on details.html; the cards on the Activities and Shows pages lead to each one (details.html#act-boat, details.html#show-seabox). */
+  function block(x, kind, i, body) {
+    var name = t((kind === "show" ? "show_" : "act_") + x.id), extra = (x.more || []).filter(Boolean);
+    var row = extra.length >= 3 ? extra.slice(0, 4) : [];
+    return '<article class="blk' + (i % 2 ? " flip" : "") + '" id="' + kind + "-" + x.id + '"><div class="blk-top"><div class="blk-t"><h3>' + name + "</h3>" + body +
+      '</div><figure class="blk-big">' + (row.length ? '<img data-blk-big src="' + x.photo + '" alt="' + esc(name) + '">' : pix(x)) + "</figure></div>" +
+      (row.length ? '<div class="blk-row n' + row.length + '">' + row.map(function (p) {
+        return '<button type="button" data-blk-pick aria-label="' + esc(name) + '"><img loading="lazy" src="' + p + '" alt=""></button>';
+      }).join("") + "</div>" : "") + "</article>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-blk-pick]");
+    if (!b) return;
+    var small = b.querySelector("img"), big = b.closest(".blk").querySelector("[data-blk-big]"), a = small.getAttribute("src");
+    small.src = big.getAttribute("src"); big.src = a;
+  });
+  /* the blocks are drawn after the page opens, so the browser cannot go to "#act-boat" by itself */
+  function jump() {
+    if (jump.done || !/^#(act|show)-/.test(location.hash)) return;
+    jump.done = true;
+    function go() {   // looked up late: the list may be drawn a second time just after the page opens
+      var el = document.getElementById(location.hash.slice(1));
+      if (el && Math.abs(el.getBoundingClientRect().top - 110) > 40) el.scrollIntoView({ behavior: "instant" });
+    }
+    setTimeout(go, 250); setTimeout(go, 1000);   // twice: the pictures above may still be finding their height
+  }
+
+  /* A card's picture. With extra pictures in "more" (content.js) it becomes a strip the visitor flips through:
+     swipe on a phone, arrows on a computer. The strip is the browser's own sideways scroll with snap points. */
+  function pix(x) {
+    var list = [x.photo].concat(x.more || []).filter(Boolean);
+    if (list.length < 2) return '<img loading="lazy" src="' + x.photo + '" alt="">';
+    return '<div class="pix" data-pix>' + list.map(function (p) { return '<img loading="lazy" src="' + p + '" alt="">'; }).join("") + "</div>" +
+      '<button type="button" class="pix-b prev" data-pix-go="-1" aria-label="' + esc(t("pix_prev")) + '"></button>' +
+      '<button type="button" class="pix-b next" data-pix-go="1" aria-label="' + esc(t("pix_next")) + '"></button>' +
+      '<span class="pix-n" dir="ltr">1 / ' + list.length + "</span>";
+  }
+  function pixAt(strip) { return Math.round(Math.abs(strip.scrollLeft) / (strip.clientWidth || 1)); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-pix-go]");
+    if (!b) return;
+    var strip = b.parentNode.querySelector("[data-pix]"), n = strip.children.length;
+    var i = (pixAt(strip) + (+b.getAttribute("data-pix-go")) + n) % n;
+    strip.scrollTo({ left: i * strip.clientWidth * (getComputedStyle(strip).direction === "rtl" ? -1 : 1), behavior: "smooth" });
+  });
+  document.addEventListener("scroll", function (e) {
+    var s = e.target;
+    if (!s || !s.hasAttribute || !s.hasAttribute("data-pix")) return;
+    var n = s.parentNode.querySelector(".pix-n");
+    if (n) n.textContent = (pixAt(s) + 1) + " / " + s.children.length;
+  }, true);
+
   /* ---------------- activities page ---------------- */
   function renderActivities() {
+    var blocksOn = false;
     function split(list, card, row) {
       var withPic = list.filter(function (x) { return x.photo; }), rest = list.filter(function (x) { return !x.photo; });
-      return '<div class="acts' + (withPic.length === 1 ? " one" : "") + '">' + withPic.map(card).join("") + "</div>" +
+      return '<div class="' + (blocksOn ? "blks" : "acts" + (withPic.length === 1 ? " one" : "")) + '">' + withPic.map(card).join("") + "</div>" +
         (rest.length ? '<div class="alist">' + rest.map(row).join("") + "</div>" : "");
     }
     function cost(x) { return x.inPackage ? t("in_package") + " · " + both("boat") : x.addon ? both(x.addon) + " · " + t("incl_entry") + tbc(addon(x.addon)) : x.price == null ? t("price_tbc") : money(x.price) + " " + t("per_person") + (D.pricesAreSample ? " " + sampleTag("sample") : ""); }
     function times(x) { return '<div class="times">' + x.times.map(function (tm) { return '<span dir="ltr">' + tm + "</span>"; }).join("") + "</div>"; }
     var box = $("#acts");
     if (box) {
+      var blocks = blocksOn = box.getAttribute("data-style") === "blocks", n = 0;
       box.className = "";
       box.innerHTML = split(D.activities, function (x) {
-        return '<article class="act"><figure><img loading="lazy" src="' + x.photo + '" alt=""></figure><div class="act-b"><h3>' + t("act_" + x.id) + '</h3><p class="cost">' + cost(x) + "</p><ul><li>" +
+        if (blocks) return block(x, "act", n++, '<p class="cost">' + cost(x) + "</p><ul><li>" + t("act_" + x.id + "_1") + "</li><li>" + t("act_" + x.id + "_2") +
+          '</li></ul><div class="blk-go"><button type="button" class="btn gold" data-book>' + t("book") + '</button><a class="btn" href="tickets.html">' + t("view_prices") + "</a></div>");
+        return '<article class="act"><figure>' + pix(x) + '</figure><div class="act-b"><h3>' + t("act_" + x.id) + '</h3><p class="cost">' + cost(x) + "</p><ul><li>" +
           t("act_" + x.id + "_1") + "</li><li>" + t("act_" + x.id + "_2") + '</li></ul><button type="button" class="btn gold" data-book>' + t("book") +
-          '</button><a class="btn" href="tickets.html">' + t("view_prices") + "</a></div></article>";
+          '</button><a class="btn" href="details.html#act-' + x.id + '">' + t("see_details") + "</a></div></article>";
       }, function (x) {
         return '<div class="arow"><h3>' + t("act_" + x.id) + "</h3><p>" + t("act_" + x.id + "_1") + ". " + t("act_" + x.id + "_2") + '.</p><p class="cost">' + cost(x) + "</p></div>";
       });
     }
+    if (box) jump();
+    blocksOn = false;
     var sb = $("#actshows");
     if (sb) {
       sb.className = "";
       sb.innerHTML = split(D.shows, function (x) {
-        return '<article class="act"><figure><img loading="lazy" src="' + x.photo + '" alt=""></figure><div class="act-b"><h3>' + t("show_" + x.id) + '</h3><p class="cost">' + t("show_label") +
-          "</p><ul><li>" + t("show_" + x.id + "_p") + "</li></ul>" + times(x) + '<a class="btn" href="shows.html#schedule">' + t("see_sched") + "</a></div></article>";
+        return '<article class="act"><figure>' + pix(x) + '</figure><div class="act-b"><h3>' + t("show_" + x.id) + '</h3><p class="cost">' + t("show_label") +
+          "</p><ul><li>" + t("show_" + x.id + "_p") + "</li></ul>" + times(x) + '<a class="btn" href="details.html#show-' + x.id + '">' + t("see_details") + "</a></div></article>";
       }, function (x) {
         return '<div class="arow"><h3>' + t("show_" + x.id) + "</h3><p>" + t("show_" + x.id + "_p") + "</p>" + times(x) + "</div>";
       });

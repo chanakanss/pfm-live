@@ -51,21 +51,26 @@ window.PFM = {
      still says "to be confirmed" until the family says the poster is current. Times are start times. */
   scheduleIsSample: false,          // confirmed current by the owner on 2026-12-15
   shows: [
-    { id: "seabox",   photo: "images/pfm/sea-boxing.jpg",        times: ["10:00", "12:00", "13:30", "15:50", "17:10"] },
-    { id: "theater",  photo: "images/pfm/khon-masks.jpg", times: ["10:30", "11:30", "13:30", "14:25", "15:20", "16:15", "17:10", "18:30"] },
+    { id: "seabox",   photo: "images/pfm/sea-boxing.jpg", more: ["images/pfm/sea-boxing-kick.jpg", "images/pfm/sea-boxing-clinch.jpg", "images/pfm/sea-boxing-hang.jpg"], times: ["10:00", "12:00", "13:30", "15:50", "17:10"] },
+    { id: "theater",  photo: "images/pfm/khon-masks.jpg", more: ["images/pfm/ruen-siam-theater.jpg"], times: ["10:30", "11:30", "13:30", "14:25", "15:20", "16:15", "17:10", "18:30"] },
     { id: "boatshow", photo: "images/pfm/boat-performance.jpg",    times: ["11:00", "16:30"] },
-    { id: "band",     photo: "",                                 times: ["12:30", "14:00", "15:00"] }
+    { id: "band",     photo: "images/pfm/band-raft.jpg", more: ["images/pfm/band-raft-canal.jpg", "images/pfm/band-keys.jpg", "images/pfm/band-steps.jpg"], times: ["12:30", "14:00", "15:00"] }
   ],
 
   /* ---- Activities page ----
      From the same public listings; the market must confirm the list, the details and every price.
      price: a number shows that price (with the sample badge while pricesAreSample is true);
             null shows "Price to be confirmed".
-     photo: put a picture in /images and write its path; empty shows a plain tile with the market's logo. */
+     photo: put a picture in /images and write its path; empty shows a plain tile with the market's logo.
+     more:  extra pictures for the same card (shows and activities); the visitor flips through them with the arrows.
+     2027-01-01: photos from the team's Drive folder "ภาพรวมกิจกรรมในตลาดน้ำ" (one subfolder per activity). The VIP boat and
+     the small amphibious car are new cards made from that folder; their prices and details are NOT confirmed. */
   activities: [
-    { id: "boat",    photo: "images/pfm/boat-ride-south.jpg", price: null, inPackage: true },   // foreigners: only in the package (800 / 400)
-    { id: "amph",    photo: "images/pfm/amphibious-boat-road.jpg",                 price: null },
-    { id: "costume", photo: "images/pfm/thai-costume-friends.jpg",                 price: null, addon: "costume" },   // price comes from the add-on above
+    { id: "boat",    photo: "images/pfm/rowing-boat-purple.jpg", more: ["images/pfm/rowing-boat-blue.jpg", "images/pfm/rowing-boat-flowers.jpg", "images/pfm/rowing-boat-yellow.jpg"], price: null, inPackage: true },   // foreigners: only in the package (800 / 400)
+    { id: "vip",     photo: "images/pfm/vip-boat.jpg", more: ["images/pfm/vip-boat-roofs.jpg", "images/pfm/vip-boat-willow.jpg", "images/pfm/vip-boat-close.jpg", "images/pfm/boat-ride-south.jpg"], price: null },   // price not known
+    { id: "amph",    photo: "images/pfm/amphibious-boat-road.jpg", more: ["images/pfm/amphibious-boat-shore.jpg", "images/pfm/amphibious-boat-lake.jpg", "images/pfm/amphibious-boat-canal.jpg"], price: null },
+    { id: "watercar", photo: "images/pfm/water-car-yellow.jpg", more: ["images/pfm/water-car-orange.jpg", "images/pfm/water-car-shore.jpg", "images/pfm/water-car-purple.jpg"], price: null },   // team said "100 baht, 15 minutes, self-drive"; whether that is the foreigner price is not confirmed
+    { id: "costume", photo: "images/pfm/thai-costume-friends.jpg", more: ["images/pfm/thai-costume.jpg", "images/pfm/thai-dress-couple.jpg", "images/pfm/thai-dress-portrait.jpg"], price: null, addon: "costume" },   // price comes from the add-on above
     { id: "village", photo: "",                 price: null }
   ],
 
