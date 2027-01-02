@@ -724,3 +724,4 @@ figure:hover .pix-b,.pix-b:focus-visible{opacity:1}
 .prod.ask .cost{color:#8a8a84}
 .prod .cost{margin-bottom:8px}
 .prod .btn,.prod .step{margin-top:auto}
+.prod.ask .cost{display:none}

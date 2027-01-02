@@ -651,9 +651,9 @@
       var ds = p.desc && (p.desc[lang] || p.desc.en), open = shopOpen[p.id], priced = p.price > 0;
       /* the description shows three lines; "Read more" opens the rest (2027-01-02). An item without a price cannot go in the basket. */
       var desc = ds ? '<p class="pdesc' + (open ? " open" : "") + '">' + esc(ds) + '</p><button type="button" class="pmore" data-pmore="' + esc(p.id) + '">' + t(open ? "show_less" : "read_more") + "</button>" : "";
-      return '<article class="prod' + (out ? " out" : "") + (priced ? "" : " ask") + '"><figure>' + pic + "</figure><h3>" + esc(prodName(p)) + '</h3><p class="cost">' + (priced ? money(p.price) + tag : t("sh_ask")) + "</p>" + desc +
+      return '<article class="prod' + (out ? " out" : "") + (priced ? "" : " ask") + '"><figure>' + pic + "</figure><h3>" + esc(prodName(p)) + '</h3><p class="cost">' + (priced ? money(p.price) + tag : "") + "</p>" + desc +
         (out ? '<button type="button" class="btn" disabled>' + t("sh_out") + "</button>"
-          : !priced ? ""
+          : !priced ? '<button type="button" class="btn" disabled>' + t("sh_soon") + "</button>"   // no price yet: nothing to order (owner, 2027-01-02)
           : q ? cartStep(p) : '<button type="button" class="btn gold" data-cart="' + esc(p.id) + '" data-d="1">' + t("sh_add") + "</button>") + "</article>";
     }).join("");
     var ls = cartLines(), n = ls.reduce(function (a, l) { return a + l.q; }, 0);
