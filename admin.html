@@ -285,6 +285,7 @@ select.stsel:hover{border-color:transparent;filter:brightness(.97)}
   .names{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+details.pd{margin-top:10px}details.pd summary{cursor:pointer;font-size:13px;color:#6b6a64}details.pd .f{display:block;margin-top:8px}
 </style>
 </head>
 <body class="locked">
@@ -321,9 +322,9 @@ select.stsel:hover{border-color:transparent;filter:brightness(.97)}
 <div id="print" aria-hidden="true"></div>
 
 <script src="js/backend.js?v=3"></script>
-<script src="js/content.js?v=47"></script>
+<script src="js/content.js?v=48"></script>
 <script src="js/xlsx-lite.js?v=1"></script>
-<script src="js/i18n.js?v=48"></script>
+<script src="js/i18n.js?v=49"></script>
 <script>
 (function () {
   "use strict";
@@ -338,7 +339,7 @@ select.stsel:hover{border-color:transparent;filter:brightness(.97)}
   var $ = function (q) { return document.querySelector(q); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, S); }
-  function set(path, v) { var p = path.split("."), last = p.pop(), o = p.reduce(function (o, k) { return o[k]; }, S); o[last] = v; }
+  function set(path, v) { var p = path.split("."), last = p.pop(), o = p.reduce(function (o, k) { if (o[k] == null) o[k] = {}; return o[k]; }, S); o[last] = v; }
 
   /* ---------- language: Thai or English, for the staff screens only ----------
      Every sentence is written in English in the code; L() looks up its Thai version in TH below.
@@ -428,7 +429,7 @@ select.stsel:hover{border-color:transparent;filter:brightness(.97)}
     "That file could not be opened as a photo. Please choose a JPG or PNG picture.": "เปิดไฟล์นี้เป็นรูปภาพไม่ได้ กรุณาเลือกรูป JPG หรือ PNG",
     "Undo every change made in this dashboard and go back to the original values?": "ยกเลิกการแก้ไขทั้งหมดในระบบนี้ และกลับไปใช้ค่าเดิมใช่ไหม",
     /* shop */
-    "Square photos look best.": "รูปสี่เหลี่ยมจัตุรัสจะสวยที่สุด", "Name (English)": "ชื่อ (อังกฤษ)", "Ready for sale": "พร้อมขาย",
+    "Square photos look best.": "รูปสี่เหลี่ยมจัตุรัสจะสวยที่สุด", "Name (English)": "ชื่อ (อังกฤษ)", "Ready for sale": "พร้อมขาย", "Description": "รายละเอียดสินค้า", "An item with no price shows “Price at the market” and cannot be ordered online.": "สินค้าที่ไม่ใส่ราคาจะแสดงว่า “สอบถามราคาที่ตลาด” และสั่งซื้อออนไลน์ไม่ได้",
     "Move up": "เลื่อนขึ้น", "Move down": "เลื่อนลง", "Delete": "ลบ", "items": "รายการ", "item": "รายการ",
     "Switch “Ready for sale” off to show an item as sold out.": "ปิด “พร้อมขาย” เพื่อแสดงว่าสินค้าหมด", "Add an item": "เพิ่มสินค้า", "No items yet.": "ยังไม่มีสินค้า",
     "New item": "สินค้าใหม่", "this item": "สินค้านี้", "Delete “{x}” from the shop?": "ลบ “{x}” ออกจากร้านใช่ไหม",
@@ -732,12 +733,14 @@ select.stsel:hover{border-color:transparent;filter:brightness(.97)}
         var b = "products." + i;
         return '<div class="item">' + photo(b + ".photo", { max: 800, hint: L("Square photos look best.") }) + "<div>" +
           '<div class="names">' + field(L("Name (English)"), b + ".name.en") + field("ชื่อ (ไทย)", b + ".name.th") + field("名称 (中文)", b + ".name.zh") + field("الاسم (العربية)", b + ".name.ar", { dir: "rtl" }) + "</div>" +
-          '<div class="tools"><div class="row">' + money(L("Price"), b + ".price") + sw(L("Ready for sale"), b + ".inStock") + "</div>" +
+          '<div class="tools"><div class="row">' + money(L("Price"), b + ".price", true) + sw(L("Ready for sale"), b + ".inStock") + "</div>" +
+          '<details class="pd"><summary>' + L("Description") + "</summary>" + [["en", "English"], ["th", "ไทย"], ["zh", "中文"], ["ar", "العربية"]].map(function (g) {
+            return '<label class="f"><span>' + g[1] + '</span><textarea rows="3" data-p="' + b + ".desc." + g[0] + '"' + (g[0] === "ar" ? ' dir="rtl"' : "") + ">" + esc((p.desc && p.desc[g[0]]) || "") + "</textarea></label>"; }).join("") + "</details>" +
           '<div class="row"><button type="button" class="btn quiet sq" data-move="' + i + ',-1" aria-label="' + L("Move up") + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
           '<button type="button" class="btn quiet sq" data-move="' + i + ',1" aria-label="' + L("Move down") + '"' + (i === S.products.length - 1 ? " disabled" : "") + ">↓</button>" +
           '<button type="button" class="btn bad" data-delprod="' + i + '">' + L("Delete") + "</button></div></div></div></div>";
       }).join("");
-      return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>' + count(S.products.length, "item", "items") + '</h2><p class="sub" style="margin:0">' + L("Switch “Ready for sale” off to show an item as sold out.") + "</p></div>" +
+      return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>' + count(S.products.length, "item", "items") + '</h2><p class="sub" style="margin:0">' + L("Switch “Ready for sale” off to show an item as sold out.") + " " + L("An item with no price shows “Price at the market” and cannot be ordered online.") + "</p></div>" +
         '<button type="button" class="btn dark" data-addprod>' + L("Add an item") + "</button></div></div>" +
         '<div class="card">' + (list || '<p class="sub" style="margin:0">' + L("No items yet.") + "</p>") + "</div>" + sampleSwitch("shopIsSample");
     } },

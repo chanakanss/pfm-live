@@ -639,6 +639,7 @@
     return '<div class="step"><button type="button" data-cart="' + esc(p.id) + '" data-d="-1" aria-label="−">−</button><output>' + q +
       '</output><button type="button" data-cart="' + esc(p.id) + '" data-d="1" aria-label="+"' + (q >= 20 ? " disabled" : "") + ">+</button></div>";
   }
+  var shopOpen = {};   // which descriptions are opened
   function renderShop() {
     var box = $("#prods"), bs = $("#basket-box");
     if (!box || !bs) return;
@@ -646,9 +647,13 @@
     box.innerHTML = (D.products || []).map(function (p) {
       var out = p.inStock === false, q = shop.cart[p.id] || 0;
       var tag = p.real ? "" : stag;
-      var pic = p.photo ? '<img loading="lazy" src="' + esc(p.photo) + '" alt="">' : '<div class="ptile"><i></i></div>';
-      return '<article class="prod' + (out ? " out" : "") + '"><figure>' + pic + "</figure><h3>" + esc(prodName(p)) + '</h3><p class="cost">' + money(p.price) + tag + "</p>" +
+      var pic = p.photo ? '<img loading="lazy" src="' + esc(p.photo) + '" alt=""' + (p.pos ? ' style="object-position:' + esc(p.pos) + '"' : "") + ">" : '<div class="ptile"><i></i></div>';
+      var ds = p.desc && (p.desc[lang] || p.desc.en), open = shopOpen[p.id], priced = p.price > 0;
+      /* the description shows three lines; "Read more" opens the rest (2027-01-02). An item without a price cannot go in the basket. */
+      var desc = ds ? '<p class="pdesc' + (open ? " open" : "") + '">' + esc(ds) + '</p><button type="button" class="pmore" data-pmore="' + esc(p.id) + '">' + t(open ? "show_less" : "read_more") + "</button>" : "";
+      return '<article class="prod' + (out ? " out" : "") + (priced ? "" : " ask") + '"><figure>' + pic + "</figure><h3>" + esc(prodName(p)) + '</h3><p class="cost">' + (priced ? money(p.price) + tag : t("sh_ask")) + "</p>" + desc +
         (out ? '<button type="button" class="btn" disabled>' + t("sh_out") + "</button>"
+          : !priced ? ""
           : q ? cartStep(p) : '<button type="button" class="btn gold" data-cart="' + esc(p.id) + '" data-d="1">' + t("sh_add") + "</button>") + "</article>";
     }).join("");
     var ls = cartLines(), n = ls.reduce(function (a, l) { return a + l.q; }, 0);
@@ -690,8 +695,12 @@
       var a = e.target.closest(".shop-done a.btn"); if (a) recordOrder(/^mailto:/.test(a.getAttribute("href")) ? "email" : "line");
     });
     document.addEventListener("click", function (e) {
-      var el = e.target.closest("[data-cart],[data-ordersend],[data-orderedit],[data-ordercopy]");
+      var el = e.target.closest("[data-cart],[data-ordersend],[data-orderedit],[data-ordercopy],[data-pmore]");
       if (!el) return;
+      if (el.hasAttribute("data-pmore")) {
+        var on = shopOpen[el.dataset.pmore] = !shopOpen[el.dataset.pmore];
+        el.previousElementSibling.classList.toggle("open", on); el.textContent = t(on ? "show_less" : "read_more"); return;
+      }
       if (el.hasAttribute("data-cart")) {
         var id = el.dataset.cart, q = Math.max(0, Math.min(20, (shop.cart[id] || 0) + (+el.dataset.d)));
         if (q) shop.cart[id] = q; else delete shop.cart[id];

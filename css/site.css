@@ -715,3 +715,12 @@ figure:hover .pix-b,.pix-b:focus-visible{opacity:1}
   .blk-row.n4 button{height:74px}
 }
 @media (prefers-reduced-motion:reduce){.blk-row img{transition:none}}
+
+/* ---------- shop: item descriptions (2027-01-02). Three lines, "Read more" opens the rest; an item without a price has no basket button ---------- */
+.prod figure img{width:100%;height:100%;object-fit:cover}
+.prod .pdesc{font-size:14px;line-height:23px;color:#5c5c58;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-bottom:6px}
+.prod .pdesc.open{display:block}
+.prod .pmore{align-self:flex-start;background:none;border:0;padding:0;margin-bottom:16px;font:inherit;font-size:14px;color:var(--gold);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.prod.ask .cost{color:#8a8a84}
+.prod .cost{margin-bottom:8px}
+.prod .btn,.prod .step{margin-top:auto}
